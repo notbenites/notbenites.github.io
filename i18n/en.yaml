@@ -8,3 +8,8 @@ translationUnavailable: "Translation unavailable"
 articles:
   one: "{{ .Count }} article"
   other: "{{ .Count }} articles"
+noPosts: "No posts published yet."
+draft: "draft"
+postNavigation: "Post navigation"
+previousPost: "Previous"
+nextPost: "Next"

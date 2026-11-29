@@ -1,0 +1,48 @@
+{{- /*
+Home do blog: posts do idioma atual, do mais novo para o mais antigo,
+agrupados por mês ("NOVEMBRO 2026 · 3 artigos"). A versão EN só tem posts
+traduzidos, porque o Hugo só cria a página EN quando existe index.en.md.
+Rascunhos aparecem só no servidor local (make serve).
+*/ -}}
+{{ define "main" }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" . "disableSidebar" true "displayPlaceholder" true) }}
+    <article class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:justify-center hx:pb-8 hx:pr-[calc(env(safe-area-inset-right)-1.5rem)]">
+      <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">
+        {{ partial "custom/page-begin.html" . }}
+        <h1 class="nb-sr-only">{{ site.Title }}</h1>
+        {{ with .Content }}<div class="content nb-home-intro">{{ . }}</div>{{ end }}
+
+        {{- $posts := (where site.RegularPages "Type" "blog").ByDate.Reverse -}}
+        {{- $listDate := site.Params.listDateFormat | default "Jan 2" -}}
+        {{- if not $posts }}
+          <p class="nb-empty">{{ T "noPosts" }}</p>
+        {{- end }}
+        {{- range $posts.GroupByDate "2006-01" }}
+          {{- $month := (index .Pages 0).Date | time.Format "January 2006" | upper }}
+          <section class="nb-month" aria-labelledby="mes-{{ .Key }}">
+            <h2 class="nb-month-title" id="mes-{{ .Key }}">
+              <span>{{ $month }}</span>
+              <span class="nb-month-count">· {{ T "articles" (len .Pages) }}</span>
+            </h2>
+            <ul class="nb-post-list">
+              {{- range .Pages }}
+                {{- $post := . }}
+                <li class="nb-post">
+                  <a class="nb-post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                  {{- if .Draft }} <span class="nb-draft">{{ T "draft" }}</span>{{ end }}
+                  <div class="nb-post-meta">
+                    <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format $listDate }}</time>
+                    {{- if .Params.tags }}<span class="nb-post-tags">{{ partial "tags.html" (dict "context" $post) }}</span>{{ end -}}
+                  </div>
+                  {{- with .Description }}<p class="nb-post-desc">{{ . }}</p>{{ end }}
+                </li>
+              {{- end }}
+            </ul>
+          </section>
+        {{- end }}
+        {{ partial "custom/page-end.html" . }}
+      </main>
+    </article>
+  </div>
+{{ end }}
