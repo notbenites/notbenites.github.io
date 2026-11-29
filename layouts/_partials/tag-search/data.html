@@ -1,0 +1,43 @@
+{{- /*
+Monta os dados da busca por #tag do idioma atual, a partir de data/tags.yml
+e das páginas de tag. Devolve um dict:
+
+  tags:  [{ label, url, count, terms: [formas aceitas], posts: [url, ...] }]
+  posts: { url: { title, date, desc, ts } }  (ts = data em segundos, para ordenar)
+
+"terms" leva a tag canônica do idioma, a dos outros idiomas, os nomes de
+exibição e os aliases; o script normaliza tudo (minúsculas, sem acento).
+Só entram tags com ao menos um post neste idioma.
+*/ -}}
+{{- $isEN := eq site.Language.Lang "en" -}}
+{{- $dateFormat := site.Params.dateFormat | default "Jan 2, 2006" -}}
+{{- $tags := slice -}}
+{{- $posts := dict -}}
+{{- range $key, $t := hugo.Data.tags -}}
+  {{- $term := cond $isEN $t.en $key -}}
+  {{- with site.GetPage (printf "/tags/%s" $term) -}}
+    {{- $pages := .Pages.ByDate.Reverse -}}
+    {{- if $pages -}}
+      {{- $urls := slice -}}
+      {{- range $pages -}}
+        {{- $urls = $urls | append .RelPermalink -}}
+        {{- $posts = merge $posts (dict .RelPermalink (dict
+              "title" .Title
+              "date" (.Date | time.Format $dateFormat)
+              "desc" (.Description | default "")
+              "ts" .Date.Unix
+            )) -}}
+      {{- end -}}
+      {{- $terms := slice $term $key $t.en $t.label_pt $t.label_en -}}
+      {{- range $t.aliases }}{{ $terms = $terms | append . }}{{ end -}}
+      {{- $tags = $tags | append (dict
+            "label" (cond $isEN $t.label_en $t.label_pt)
+            "url" .RelPermalink
+            "count" (len $pages)
+            "terms" ($terms | uniq)
+            "posts" $urls
+          ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "tags" (sort $tags "count" "desc") "posts" $posts) -}}

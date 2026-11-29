@@ -376,3 +376,56 @@ html.dark .nb-term-kicker {
 html.dark .nb-term-desc {
   color: #c3c8d0;
 }
+
+/* Busca: dica de #tag com o campo vazio (assets/js/tag-search.js) */
+.nb-search-hint {
+  padding: 0.75rem 1rem 1rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.nb-search-hint-sub {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.nb-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.nb-search-chip {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(0, 0, 0, 0.06);
+  color: #374151;
+  cursor: pointer;
+}
+
+.nb-search-chip:hover,
+.nb-search-chip:focus-visible {
+  background: rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+
+html.dark .nb-search-hint {
+  color: #c3c8d0;
+}
+
+html.dark .nb-search-hint-sub {
+  color: #9ca3af;
+}
+
+html.dark .nb-search-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6dae0;
+}
+
+html.dark .nb-search-chip:hover,
+html.dark .nb-search-chip:focus-visible {
+  background: rgba(255, 255, 255, 0.15);
+}
