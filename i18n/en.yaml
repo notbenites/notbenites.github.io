@@ -15,3 +15,10 @@ previousPost: "Previous"
 nextPost: "Next"
 footerLinks: "Footer links"
 noPostsInTag: "No posts with this tag yet."
+
+# Tag search (assets/js/tag-search.js). %d = number, %s = tag name.
+searchTagHint: "Tip: type #tag to see the posts with a tag."
+searchTagCross: "Use #tag1 #tag2 for posts with both; # alone lists all tags."
+searchTagPostOne: "%d post"
+searchTagPostMany: "%d posts"
+searchTagSee: "See the posts tagged %s"

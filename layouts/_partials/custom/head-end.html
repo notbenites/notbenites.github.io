@@ -2,3 +2,24 @@
 {{- with site.Home.OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
 {{- end }}
+
+{{- /* Busca por #tag: índice de tags do idioma + script (assets/js/tag-search.js). */ -}}
+{{- if site.Params.search.enable }}
+  {{- $lang := site.Language.Lang -}}
+  {{- $data := partial "tag-search/data.html" . -}}
+  {{- $json := resources.FromString (printf "%s.tag-search.json" $lang) ($data | jsonify) -}}
+  {{- $ctx := dict
+        "dataURL" ""
+        "hint" (T "searchTagHint")
+        "cross" (T "searchTagCross")
+        "postOne" (T "searchTagPostOne")
+        "postMany" (T "searchTagPostMany")
+        "seeTag" (T "searchTagSee")
+        "allTags" (T "tags")
+  -}}
+  {{- if hugo.IsProduction }}{{ $json = $json | minify | fingerprint }}{{ end -}}
+  {{- $ctx = merge $ctx (dict "dataURL" $json.RelPermalink) -}}
+  {{- $js := resources.Get "js/tag-search.js" | resources.ExecuteAsTemplate (printf "%s.tag-search.js" $lang) $ctx -}}
+  {{- if hugo.IsProduction }}{{ $js = $js | minify | fingerprint }}{{ end }}
+<script defer src="{{ $js.RelPermalink }}"></script>
+{{- end }}
