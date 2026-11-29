@@ -1,0 +1,42 @@
+{{- /*
+Feed RSS do blog (home e páginas de tag), por idioma.
+- Conteúdo completo de cada post.
+- Limite em services.rss.limit no hugo.toml (20).
+- Home: só posts (type "blog"); tag: os posts da tag. Rascunhos nunca entram
+  no build de produção.
+Escrito do zero; substitui o list.rss.xml do Hextra, que tinha limite fixo
+de 50 e título/descrição em inglês.
+*/ -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if lt $limit 1 }}{{ $limit = 20 }}{{ end -}}
+{{- $pages := .RegularPages -}}
+{{- if .IsHome }}{{ $pages = where site.RegularPages "Type" "blog" }}{{ end -}}
+{{- $pages = first $limit $pages.ByDate.Reverse -}}
+{{- $title := site.Title -}}
+{{- if not .IsHome }}{{ $title = printf "%s – %s" .Title site.Title }}{{ end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ $title }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ site.Params.description }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Locale }}</language>
+    <copyright>{{ T "copyright" | markdownify | plainify | htmlUnescape }}</copyright>
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ .Content | html }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

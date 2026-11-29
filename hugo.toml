@@ -14,6 +14,10 @@ defaultContentLanguageInSubdir = false
 [taxonomies]
   tag = "tags"
 
+# Feed RSS (layouts/list.rss.xml): conteúdo completo dos últimos 20 posts, por idioma.
+[services.rss]
+  limit = 20
+
 # Posts ficam em content/AAAA/MM/DD/<slug>/. O caminho da pasta define a URL;
 # no EN, o `slug` do front matter troca só o último segmento.
 # Cada ano vira uma seção de topo: as páginas dentro dela usam o layout de post
