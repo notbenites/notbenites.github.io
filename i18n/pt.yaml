@@ -17,3 +17,8 @@ translationUnavailable: "Tradução indisponível"
 articles:
   one: "{{ .Count }} artigo"
   other: "{{ .Count }} artigos"
+noPosts: "Nenhum post publicado ainda."
+draft: "rascunho"
+postNavigation: "Navegação entre posts"
+previousPost: "Anterior"
+nextPost: "Próximo"

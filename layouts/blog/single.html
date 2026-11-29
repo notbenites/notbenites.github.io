@@ -1,6 +1,7 @@
 {{- /*
 Copiado de Hextra v0.13.0 (layouts/blog/single.html) e modificado:
-sem breadcrumb (a seção do ano, /AAAA/, não é gerada; o link quebraria).
+sem breadcrumb (a seção do ano, /AAAA/, não é gerada; o link quebraria)
+e com anterior/próximo cronológico (_partials/post-nav.html) no lugar do pager.
 
 Este arquivo mantém a licença original do Hextra:
 
@@ -75,8 +76,7 @@ SOFTWARE.
         </div>
         {{- partial "components/last-updated.html" . -}}
         {{- if (site.Params.blog.article.displayPagination | default true) -}}
-          {{- .Store.Set "reversePagination" (.Params.reversePagination | default true) -}}
-          {{- partial "components/pager.html" . -}}
+          {{- partial "post-nav.html" . -}}
         {{ end }}
         {{- partial "components/comments.html" . -}}
         {{ partial "custom/page-end.html" . }}

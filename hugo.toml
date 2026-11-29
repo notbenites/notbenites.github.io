@@ -41,6 +41,7 @@ defaultContentLanguageInSubdir = false
     [languages.pt.params]
       description = "Blog pessoal do Arthur Benites: estudos e projetos."
       dateFormat = "2 Jan 2006"
+      listDateFormat = "2 Jan"
 
     [[languages.pt.menu.main]]
       identifier = "blog"
@@ -81,6 +82,7 @@ defaultContentLanguageInSubdir = false
     [languages.en.params]
       description = "Arthur Benites' personal blog: studies and projects."
       dateFormat = "Jan 2, 2006"
+      listDateFormat = "Jan 2"
 
     [[languages.en.menu.main]]
       identifier = "blog"

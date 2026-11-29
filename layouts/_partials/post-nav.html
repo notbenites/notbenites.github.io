@@ -1,0 +1,35 @@
+{{- /*
+Anterior/próximo de um post: ordem cronológica, dentro do mesmo idioma.
+"Anterior" é o post mais antigo (à esquerda); "Próximo", o mais novo.
+Substitui o pager do Hextra, que navega dentro da seção (aqui, cada ano
+é uma seção, então ele pararia na virada do ano).
+*/ -}}
+{{- $page := . -}}
+{{- $posts := (where site.RegularPages "Type" "blog").ByDate -}}
+{{- $prev := false -}}
+{{- $next := false -}}
+{{- range $i, $p := $posts -}}
+  {{- if eq $p.RelPermalink $page.RelPermalink -}}
+    {{- if gt $i 0 }}{{ $prev = index $posts (sub $i 1) }}{{ end -}}
+    {{- if lt (add $i 1) (len $posts) }}{{ $next = index $posts (add $i 1) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if or $prev $next -}}
+  <nav class="nb-post-nav" aria-label="{{ T "postNavigation" }}">
+    {{- with $prev }}
+      <a class="nb-post-nav-link nb-prev" href="{{ .RelPermalink }}" rel="prev">
+        <span class="nb-post-nav-label">← {{ T "previousPost" }}</span>
+        <span class="nb-post-nav-title">{{ .Title }}</span>
+      </a>
+    {{- else }}
+      <span></span>
+    {{- end }}
+    {{- with $next }}
+      <a class="nb-post-nav-link nb-next" href="{{ .RelPermalink }}" rel="next">
+        <span class="nb-post-nav-label">{{ T "nextPost" }} →</span>
+        <span class="nb-post-nav-title">{{ .Title }}</span>
+      </a>
+    {{- end }}
+  </nav>
+{{- end -}}
