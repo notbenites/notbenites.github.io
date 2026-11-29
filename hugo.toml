@@ -1,88 +1,147 @@
-baseURL = "https://meublog.pages.dev/"
-languageCode = "pt-br"
+baseURL = "https://notbenites.github.io/"
+title = "notbenites"
+enableRobotsTXT = true
 defaultContentLanguage = "pt"
-title = "MeuBlog"
-theme = "anubis2"
+defaultContentLanguageInSubdir = false
 
-[pagination]
-pagerSize = 5
-
-[params.author]
-name = "Arthur Benites"
-email = "contatoarthurbenites@gmail.com"
-location = "Brazil"
-startYear = 2026
-
-[params]
-description = "MeuBlog - Um blog pessoal"
-dateFormat = "2006-01-02"
-paginationSinglePost = true
-
-locale = "pt-BR"
-
-[params.anubis2]
-hideFooterAttribution = false
-enableMathGlobally = true
-enableCopyCodeButton = true
-enableSummary = true
-enableReadMoreButton = false
-enableRssIcon = true
-enableColorThemeSwitcher = true
-colorTheme = "auto"
-openInNewTab = true
-tocWordCount = 1
-readNextPosts = 10
-socialIcons = [{ id = "github", url = "https://github.com/eubenites" }]
-
-### VERIFICAR
-[[languages.pt.menu.main]]
-identifier = "home"
-name = "início"
-url = "/"
-weight = 1
-
-
-[[languages.pt.menu.main]]
-identifier = "archive"
-name = "arquivo"
-url = "/posts/"
-weight = 2
-
-[[languages.pt.menu.main]]
-identifier = "tags"
-name = "tags"
-url = "/tags/"
-weight = 3
-
-[[languages.pt.menu.main]]
-identifier = "about"
-name = "sobre"
-url = "/sobre/"
-weight = 4
-
+[module]
+  [module.hugoVersion]
+    extended = true
+    min = "0.161.1"
+  [[module.imports]]
+    path = "github.com/imfing/hextra"
 
 [taxonomies]
-category = "categories"
-tag = "tags"
-author = "authors"
+  tag = "tags"
+
+# Posts ficam em content/AAAA/MM/DD/<slug>/. O caminho da pasta define a URL;
+# no EN, o `slug` do front matter troca só o último segmento.
+# Cada ano vira uma seção de topo: as páginas dentro dela usam o layout de post
+# do Hextra (type = "blog") e a página da seção em si (/2026/) não é gerada.
+[[cascade]]
+  type = "blog"
+  [cascade.target]
+    path = "/[0-9][0-9][0-9][0-9]/**"
+    kind = "page"
+
+[[cascade]]
+  [cascade.build]
+    render = "never"
+    list = "never"
+  [cascade.target]
+    path = "/[0-9][0-9][0-9][0-9]"
+    kind = "section"
+
+[languages]
+  [languages.pt]
+    label = "Português"
+    locale = "pt-BR"
+    weight = 1
+    title = "notbenites"
+    [languages.pt.params]
+      description = "Blog pessoal do Arthur Benites: estudos e projetos."
+      dateFormat = "2 Jan 2006"
+
+    [[languages.pt.menu.main]]
+      identifier = "blog"
+      name = "Blog"
+      url = "/"
+      weight = 1
+    [[languages.pt.menu.main]]
+      identifier = "sobre"
+      name = "Sobre"
+      url = "/sobre/"
+      weight = 2
+    [[languages.pt.menu.main]]
+      name = "Buscar"
+      weight = 3
+      [languages.pt.menu.main.params]
+        type = "search"
+    [[languages.pt.menu.main]]
+      name = "Idioma"
+      weight = 4
+      [languages.pt.menu.main.params]
+        type = "language-switch"
+    [[languages.pt.menu.main]]
+      name = "Tema"
+      weight = 5
+      [languages.pt.menu.main.params]
+        type = "theme-toggle"
+
+  [languages.en]
+    label = "English"
+    locale = "en-US"
+    weight = 2
+    title = "notbenites"
+    [languages.en.params]
+      description = "Arthur Benites' personal blog: studies and projects."
+      dateFormat = "Jan 2, 2006"
+
+    [[languages.en.menu.main]]
+      identifier = "blog"
+      name = "Blog"
+      url = "/en/"
+      weight = 1
+    [[languages.en.menu.main]]
+      identifier = "sobre"
+      name = "About"
+      url = "/en/about/"
+      weight = 2
+    [[languages.en.menu.main]]
+      name = "Search"
+      weight = 3
+      [languages.en.menu.main.params]
+        type = "search"
+    [[languages.en.menu.main]]
+      name = "Language"
+      weight = 4
+      [languages.en.menu.main.params]
+        type = "language-switch"
+    [[languages.en.menu.main]]
+      name = "Theme"
+      weight = 5
+      [languages.en.menu.main.params]
+        type = "theme-toggle"
+
+[params]
+  [params.navbar]
+    displayTitle = true
+    displayLogo = false
+  [params.theme]
+    default = "system"
+    displayToggle = true
+  [params.footer]
+    enable = true
+    displayCopyright = true
+    displayPoweredBy = false
+  [params.search]
+    enable = true
+    type = "flexsearch"
+    [params.search.flexsearch]
+      index = "content"
+      tokenize = "forward"
+  [params.blog]
+    [params.blog.list]
+      displayTags = true
+      sortBy = "date"
+      sortOrder = "desc"
+    [params.blog.article]
+      displayPagination = true
+  [params.toc]
+    displayTags = true
+  [params.highlight.copy]
+    enable = true
+    display = "hover"
+  [params.page]
+    width = "normal"
+    [params.page.contextMenu]
+      enable = false
 
 [markup]
-defaultMarkdownHandler = 'goldmark'
-
-[markup.tableOfContents]
-startLevel = 2
-endLevel = 4
-
-[markup.goldmark.renderer]
-unsafe = true
-
-[markup.highlight]
-anchorLineNos = false
-codeFences = true
-noClasses = true
-style = 'catppuccin-frappe'
-tabWidth = 4
-
-[caches]
-[caches.images]
-dir = ':cacheDir/images'
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+  [markup.highlight]
+    noClasses = false
