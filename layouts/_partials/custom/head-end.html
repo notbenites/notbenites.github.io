@@ -1,0 +1,4 @@
+{{- /* Anuncia o feed RSS do idioma atual para leitores de feed (gancho do Hextra). */ -}}
+{{- with site.Home.OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}

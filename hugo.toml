@@ -122,10 +122,14 @@ defaultContentLanguageInSubdir = false
   [params.theme]
     default = "system"
     displayToggle = true
+  # O rodapé inteiro (nome, licença e links) vem de layouts/_partials/custom/footer.html;
+  # por isso a linha de copyright padrão do Hextra fica desligada.
   [params.footer]
     enable = true
-    displayCopyright = true
+    displayCopyright = false
     displayPoweredBy = false
+  [params.social]
+    github = "https://github.com/notbenites"
   [params.search]
     enable = true
     type = "flexsearch"
