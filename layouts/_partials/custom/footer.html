@@ -1,0 +1,30 @@
+{{- /*
+Rodapé do blog (gancho custom/footer.html do Hextra): à esquerda o nome do
+site e a linha de copyright/licença; à direita, links em texto e os
+ícones de RSS e GitHub (ícones do próprio Hextra).
+O texto da licença vem da chave "copyright" do i18n.
+*/ -}}
+{{- $page := .context -}}
+{{- $rss := site.Home.OutputFormats.Get "rss" -}}
+{{- $sobre := site.GetPage "/sobre" -}}
+{{- $tags := site.GetPage "/tags" -}}
+<div class="nb-footer">
+  <div class="nb-footer-brand">
+    <a class="nb-footer-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <p class="nb-footer-copy">{{ T "copyright" | markdownify }}</p>
+  </div>
+  <nav class="nb-footer-links" aria-label="{{ T "footerLinks" }}">
+    {{- with $tags }}<a href="{{ .RelPermalink }}">{{ T "tags" }}</a>{{ end }}
+    {{- with $sobre }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    {{- with $rss }}
+      <a class="nb-footer-icon" href="{{ .RelPermalink }}" type="application/rss+xml" aria-label="RSS" title="RSS">
+        {{- partial "utils/icon.html" (dict "name" "rss" "attributes" "height=20") -}}
+      </a>
+    {{- end }}
+    {{- with site.Params.social.github }}
+      <a class="nb-footer-icon" href="{{ . }}" rel="me noopener" target="_blank" aria-label="GitHub" title="GitHub">
+        {{- partial "utils/icon.html" (dict "name" "github" "attributes" "height=20") -}}
+      </a>
+    {{- end }}
+  </nav>
+</div>
