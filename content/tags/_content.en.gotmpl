@@ -1,0 +1,12 @@
+{{- /*
+Páginas de tag em EN (/en/tags/<en>/), com label_en como título.
+Veja _content.gotmpl.
+*/ -}}
+{{- range $key, $t := hugo.Data.tags -}}
+  {{- $.AddPage (dict
+    "path" $t.en
+    "kind" "term"
+    "title" $t.label_en
+    "translationKey" (printf "tag-%s" $key)
+  ) -}}
+{{- end -}}

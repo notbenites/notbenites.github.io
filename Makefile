@@ -6,7 +6,7 @@ export PATH := $(HOME)/.local/share/mise/shims:$(PATH)
 # cada uso (o cache do Go deixa isso instantâneo) para os erros saírem limpos.
 BLOG = go build -C tools -o bin/blog ./cmd/blog && tools/bin/blog -root "$(CURDIR)"
 
-.PHONY: help serve build new publish translate check check-content test
+.PHONY: help serve build new publish translate tags tag-add check check-content test
 .DEFAULT_GOAL := help
 
 ## help: lista os comandos (é o que `make` sozinho faz)
@@ -44,7 +44,23 @@ translate: export BLOG_SLUG = $(slug)
 translate:
 	@$(BLOG) translate -slug "$$BLOG_SLUG"
 
-## check: valida posts, roda os testes dos scripts e o build
+## tags: lista as tags cadastradas ou busca parecidas (make tags q=<termo>)
+tags: export BLOG_Q = $(q)
+tags:
+	@$(BLOG) tags -q "$$BLOG_Q"
+
+## tag-add: cadastra uma tag em data/tags.yml (pergunta chave, EN, nomes, aliases)
+# Opcional: make tag-add key=... en=... label_pt=... label_en=... aliases="a, b" description=...
+tag-add: export BLOG_KEY = $(key)
+tag-add: export BLOG_EN = $(en)
+tag-add: export BLOG_LPT = $(label_pt)
+tag-add: export BLOG_LEN = $(label_en)
+tag-add: export BLOG_ALIASES = $(aliases)
+tag-add: export BLOG_DESC = $(description)
+tag-add:
+	@$(BLOG) tag-add -key "$$BLOG_KEY" -en "$$BLOG_EN" -label-pt "$$BLOG_LPT" -label-en "$$BLOG_LEN" -aliases "$$BLOG_ALIASES" -description "$$BLOG_DESC"
+
+## check: valida posts, tags, roda os testes dos scripts e o build
 check: check-content test build
 
 check-content:

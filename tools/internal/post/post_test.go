@@ -37,6 +37,13 @@ func env(t *testing.T, g *fakeGit, now time.Time) (Env, *bytes.Buffer) {
 	if err := os.MkdirAll(filepath.Join(root, "content"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(root, "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	registry := "clp:\n  en: plc\n  label_pt: CLP\n  label_en: PLC\n  aliases: [clps]\ngo:\n  en: go\n  label_pt: Go\n  label_en: Go\n"
+	if err := os.WriteFile(filepath.Join(root, "data/tags.yml"), []byte(registry), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	var out bytes.Buffer
 	e := Env{Root: root, Now: func() time.Time { return now }, Out: &out}
 	if g != nil {
@@ -280,7 +287,7 @@ title: ""
 slug: ""
 date: 2026-11-20T10:00:00-03:00
 description: ""
-tags: [clp, go]
+tags: [plc, go]
 draft: true
 ---
 `
@@ -298,11 +305,12 @@ draft: true
 
 func TestParseTags(t *testing.T) {
 	cases := map[string]string{
-		"":                       "",
-		"llm":                    "llm",
-		"LLM, Go":                "llm go",
-		" automação  industrial": "automacao industrial",
-		"llm,llms, LLM ,,":       "llm llms",
+		"":                         "",
+		"llm":                      "llm",
+		"LLM, Go":                  "llm go",
+		" automação  industrial":   "automacao-industrial",
+		"deficit de atencao, TDAH": "deficit-de-atencao tdah",
+		"llm,llms, LLM ,,":         "llm llms",
 	}
 	for in, want := range cases {
 		if got := strings.Join(ParseTags(in), " "); got != want {
@@ -369,5 +377,43 @@ func TestCandidates(t *testing.T) {
 	}
 	if got := names(u); got != "rascunho publicado" {
 		t.Errorf("Untranslated = %q", got)
+	}
+}
+
+func TestTranslateRejectsUnknownTags(t *testing.T) {
+	e, _ := env(t, nil, t0)
+	writePost(t, e.Root, "content/2026/11/20/x/index.md", strings.Replace(draftPT, "[clp]", "[clps, nada]", 1))
+	_, err := Translate(e, "x")
+	if err == nil || !strings.Contains(err.Error(), "clps, nada") {
+		t.Errorf("erro = %v", err)
+	}
+}
+
+func TestPublishRejectsBadTags(t *testing.T) {
+	e, _ := env(t, nil, t0)
+	writePost(t, e.Root, "content/2026/11/20/x/index.md", strings.Replace(draftPT, "[clp]", "[clps, clpp]", 1))
+	_, err := Publish(e, "x")
+	if err == nil || !strings.Contains(err.Error(), `tag "clps" é alias; use "clp"`) || !strings.Contains(err.Error(), `Você quis dizer "clp"?`) {
+		t.Errorf("erro = %v", err)
+	}
+	pt, _ := frontmatter.ReadFile(filepath.Join(e.Root, "content/2026/11/20/x/index.md"))
+	if v, _ := pt.Bool("draft"); !v {
+		t.Error("não deveria publicar com tags erradas")
+	}
+}
+
+func TestNewNormalizesTags(t *testing.T) {
+	e, out := env(t, nil, t0)
+	path, err := New(e, NewFields{Title: "Post", Tags: []string{"clps", "go", "clp", "golang-x"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, path); !strings.Contains(got, "tags: [clp, go, golang-x]\n") {
+		t.Errorf("arquivo:\n%s", got)
+	}
+	for _, w := range []string{`tag "clps" trocada pela forma canônica "clp"`, `tag "golang-x" não está cadastrada`} {
+		if !strings.Contains(out.String(), w) {
+			t.Errorf("saída sem %q:\n%s", w, out)
+		}
 	}
 }

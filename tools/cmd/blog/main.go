@@ -27,7 +27,10 @@ Comandos:
                         cria um post rascunho (pergunta o que faltar)
   publish [-slug SLUG]  prepara um rascunho para publicação
   translate [-slug SLUG] cria o esqueleto do index.en.md
-  check                 valida posts e front matter
+  tags [-q TERMO]        lista as tags cadastradas ou busca as parecidas
+  tag-add [-key K] [-en E] [-label-pt L] [-label-en L] [-aliases "a, b"] [-description D]
+                        cadastra uma tag (pergunta o que faltar)
+  check                 valida posts, front matter e tags
 `
 
 func main() {
@@ -60,14 +63,19 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	cmd, rest := global.Arg(0), global.Args()[1:]
 	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	var title, desc, tags, slugArg string
+	var title, desc, tagsArg, slugArg, query string
+	var add tagFlags
 	switch cmd {
 	case "new":
 		fs.StringVar(&title, "title", "", "título do post")
 		fs.StringVar(&desc, "description", "", "descrição (1 a 2 frases)")
-		fs.StringVar(&tags, "tags", "", "tags separadas por vírgula")
+		fs.StringVar(&tagsArg, "tags", "", "tags separadas por vírgula")
 	case "publish", "translate":
 		fs.StringVar(&slugArg, "slug", "", "slug do post (nome da pasta)")
+	case "tags":
+		fs.StringVar(&query, "q", "", "termo de busca")
+	case "tag-add":
+		add.register(fs)
 	case "check":
 	default:
 		fmt.Fprintf(stderr, "comando desconhecido: %q\n\n", cmd)
@@ -90,11 +98,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if desc == "" {
 			desc = ask(in, stdout, "Descrição (Enter para deixar em branco): ")
 		}
-		if tags == "" {
-			tags = ask(in, stdout, "Tags separadas por vírgula (Enter para deixar em branco): ")
+		if tagsArg == "" {
+			showKnownTags(absRoot, stdout)
+			tagsArg = ask(in, stdout, "Tags separadas por vírgula (Enter para deixar em branco): ")
 		}
 		env.Git = git
-		_, err = post.New(env, post.NewFields{Title: title, Description: desc, Tags: post.ParseTags(tags)})
+		_, err = post.New(env, post.NewFields{Title: title, Description: desc, Tags: post.ParseTags(tagsArg)})
 	case "publish", "translate":
 		slugArg, err = resolveSlug(cmd, slugArg, absRoot, git, in, stdout)
 		if err != nil {
@@ -105,6 +114,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		} else {
 			_, err = post.Translate(env, slugArg)
 		}
+	case "tags":
+		err = runTags(absRoot, query, stdout)
+	case "tag-add":
+		err = runTagAdd(absRoot, add, in, stdout)
 	case "check":
 		return runCheck(absRoot, stdout, stderr)
 	}
