@@ -5,3 +5,4 @@ public/
 *.swo
 .env
 resources/
+tools/bin/
