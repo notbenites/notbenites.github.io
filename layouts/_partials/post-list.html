@@ -1,0 +1,37 @@
+{{- /*
+Lista de posts em blocos, do mais novo para o mais antigo, agrupados por mês
+("NOVEMBRO 2026 · 3 artigos"). Usada na home e nas páginas de tag.
+Recebe a coleção de posts; sem posts, mostra a mensagem "noPosts".
+Rascunhos só existem no servidor local (make serve) e ganham a etiqueta.
+*/ -}}
+{{- $posts := .ByDate.Reverse -}}
+{{- $listDate := site.Params.listDateFormat | default "Jan 2" -}}
+{{- if not $posts }}
+  <p class="nb-empty">{{ T "noPosts" }}</p>
+{{- else }}
+  <div class="nb-list">
+  {{- range $posts.GroupByDate "2006-01" }}
+    {{- $month := (index .Pages 0).Date | time.Format "January 2006" | upper }}
+    <section class="nb-month" aria-labelledby="mes-{{ .Key }}">
+      <h2 class="nb-month-title" id="mes-{{ .Key }}">
+        <span>{{ $month }}</span>
+        <span class="nb-month-count">· {{ T "articles" (len .Pages) }}</span>
+      </h2>
+      <ul class="nb-post-list">
+        {{- range .Pages }}
+          {{- $post := . }}
+          <li class="nb-post">
+            <a class="nb-post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            {{- if .Draft }} <span class="nb-draft">{{ T "draft" }}</span>{{ end }}
+            <div class="nb-post-meta">
+              <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format $listDate }}</time>
+              {{- if .Params.tags }}<span class="nb-post-tags">{{ partial "tags.html" (dict "context" $post) }}</span>{{ end -}}
+            </div>
+            {{- with .Description }}<p class="nb-post-desc">{{ . }}</p>{{ end }}
+          </li>
+        {{- end }}
+      </ul>
+    </section>
+  {{- end }}
+  </div>
+{{- end }}

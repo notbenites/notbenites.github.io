@@ -14,7 +14,11 @@
   border: 0;
 }
 
-/* Home: lista agrupada por mês */
+/* Home: lista agrupada por mês.
+   Cada post é um bloco com fundo translúcido (combina com o claro e o
+   escuro do tema) e hover bem suave, para não cansar em listas longas.
+   O bloco inteiro é clicável: o ::after do título cobre o bloco, e as
+   tags ficam por cima dele. */
 .nb-home-intro {
   margin-bottom: 2rem;
 }
@@ -26,7 +30,11 @@
 }
 
 .nb-month {
-  margin-top: 2.5rem;
+  margin-top: 3.5rem;
+}
+
+.nb-month:first-child {
+  margin-top: 1.5rem;
 }
 
 .nb-month-title {
@@ -34,6 +42,7 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: baseline;
+  margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #e5e7eb;
   font-size: 0.8rem;
@@ -50,18 +59,20 @@
 }
 
 .nb-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .nb-post {
-  padding: 1rem 0;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.nb-post:last-child {
-  border-bottom: 0;
+  position: relative;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .nb-post-title {
@@ -72,9 +83,21 @@
   text-decoration: none;
 }
 
-.nb-post-title:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Bloco inteiro clicável */
+.nb-post-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.nb-post-title:focus-visible {
+  outline: none;
+}
+
+.nb-post-tags a {
+  position: relative;
+  z-index: 1;
 }
 
 .nb-draft {
@@ -91,16 +114,72 @@
 .nb-post-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.25rem;
-  font-size: 0.85rem;
-  color: #6b7280;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+/* Tags como etiquetas. O seletor é mais específico que as classes do
+   Hextra no partial tags.html, que fixam um cinza apagado. */
+.nb-post-meta .nb-post-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.nb-post-meta .nb-post-tags a {
+  margin: 0;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  background: rgba(0, 0, 0, 0.06);
+  color: #374151;
+}
+
+.nb-post-meta .nb-post-tags a:hover {
+  background: rgba(0, 0, 0, 0.11);
+  color: #111827;
 }
 
 .nb-post-desc {
   margin-top: 0.35rem;
   line-height: 1.6;
   color: #4b5563;
+}
+
+/* Foco pelo teclado: mesmo destaque do hover, mais um contorno */
+.nb-post:has(.nb-post-title:focus-visible) {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+
+/* Bloco: fundo leve sempre, com borda fina; hover/foco um tom acima */
+.nb-post {
+  background: rgba(0, 0, 0, 0.022);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+.nb-post:hover,
+.nb-post:focus-within {
+  background: rgba(0, 0, 0, 0.045);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+html.dark .nb-post {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+html.dark .nb-post:hover,
+html.dark .nb-post:focus-within {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-post {
+    transition: none;
+  }
 }
 
 /* Post: anterior/próximo */
@@ -156,13 +235,20 @@ html.dark .nb-month-title {
   color: #e5e7eb;
 }
 html.dark .nb-month-count,
-html.dark .nb-post-meta,
 html.dark .nb-post-nav-label,
 html.dark .nb-empty {
   color: #9ca3af;
 }
-html.dark .nb-post {
-  border-bottom-color: #1f1f1f;
+html.dark .nb-post-meta {
+  color: #c3c8d0;
+}
+html.dark .nb-post-meta .nb-post-tags a {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6dae0;
+}
+html.dark .nb-post-meta .nb-post-tags a:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f3f4f6;
 }
 html.dark .nb-post-desc {
   color: #d1d5db;
@@ -245,4 +331,48 @@ html.dark .nb-footer-title {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Página de uma tag */
+.nb-term-header {
+  margin-top: 1.5rem;
+}
+
+.nb-term-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.nb-term-kicker a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nb-term-kicker a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nb-term-title {
+  margin-top: 0.25rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.nb-term-desc {
+  margin-top: 0.5rem;
+  color: #4b5563;
+}
+
+html.dark .nb-term-kicker {
+  color: #9ca3af;
+}
+
+html.dark .nb-term-desc {
+  color: #c3c8d0;
 }

@@ -1,0 +1,27 @@
+{{- /*
+Página de uma tag (/tags/<tag>/ e /en/tags/<tag>/): nome da tag (de
+data/tags.yml, via content/tags/_content*.gotmpl), descrição e os posts da
+tag no mesmo padrão da home (_partials/post-list.html).
+Escrito do zero; substitui o term.html do Hextra.
+*/ -}}
+{{ define "main" }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" . "disableSidebar" true "displayPlaceholder" true) }}
+    <article class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:justify-center hx:pb-8 hx:pr-[calc(env(safe-area-inset-right)-1.5rem)]">
+      <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">
+        {{ partial "custom/page-begin.html" . }}
+        <header class="nb-term-header">
+          <p class="nb-term-kicker"><a href="{{ with site.GetPage "/tags" }}{{ .RelPermalink }}{{ end }}">{{ T "tags" }}</a></p>
+          <h1 class="nb-term-title">{{ .Title }}</h1>
+          {{ with .Content }}<div class="nb-term-desc">{{ . }}</div>{{ end }}
+        </header>
+        {{- if .Pages }}
+          {{ partial "post-list.html" .Pages }}
+        {{- else }}
+          <p class="nb-empty">{{ T "noPostsInTag" }}</p>
+        {{- end }}
+        {{ partial "custom/page-end.html" . }}
+      </main>
+    </article>
+  </div>
+{{ end }}
