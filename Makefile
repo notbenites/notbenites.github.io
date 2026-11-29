@@ -1,25 +1,11 @@
-.PHONY: dev build build-preview clean submodule-init submodule-update submodule-status new-post new-page
+# Shims do mise: o `mise activate` do ~/.bashrc não roda em shells não
+# interativos (agentes, scripts). No CI esse diretório não existe e nada muda.
+export PATH := $(HOME)/.local/share/mise/shims:$(PATH)
 
-# Development
-dev:
-	hugo server -D --bind 0.0.0.0 --port 1313 --baseURL http://$$(hostname -I | awk '{print $$1}'):1313
+.PHONY: serve build
 
-# Build
+serve:
+	hugo server -D -F
+
 build:
-	hugo
-
-build-preview:
-	hugo -D
-
-clean:
-	hugo --gc
-
-# Git submodules
-submodule-init:
-	git submodule update --init --recursive
-
-submodule-update:
-	git submodule update --remote
-
-submodule-status:
-	git submodule status
+	hugo --gc --minify

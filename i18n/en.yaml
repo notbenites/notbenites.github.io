@@ -1,0 +1,10 @@
+# Rótulos próprios do blog em inglês (o resto vem do i18n/en.yaml do Hextra).
+copyright: "© 2026 Arthur Benites da Silva"
+searchPlaceholder: "Search..."
+tags: "Tags"
+
+# Blog
+translationUnavailable: "Translation unavailable"
+articles:
+  one: "{{ .Count }} article"
+  other: "{{ .Count }} articles"

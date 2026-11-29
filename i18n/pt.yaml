@@ -1,0 +1,19 @@
+# Sobrescreve o i18n/pt.yaml do Hextra (que está em português de Portugal)
+# com PT-BR, e adiciona os rótulos próprios do blog.
+permalinkLabel: "Link permanente para esta seção"
+skipToContent: "Pular para o conteúdo"
+toggleSection: "Alternar seção"
+changeLanguage: "Mudar idioma"
+copyright: "© 2026 Arthur Benites da Silva"
+editThisPage: "Editar esta página no GitHub →"
+next: "Próximo"
+previous: "Anterior"
+searchPlaceholder: "Buscar..."
+tags: "Tags"
+readMore: "Ler mais →"
+
+# Blog
+translationUnavailable: "Tradução indisponível"
+articles:
+  one: "{{ .Count }} artigo"
+  other: "{{ .Count }} artigos"
