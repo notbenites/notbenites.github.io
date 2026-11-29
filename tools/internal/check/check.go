@@ -10,7 +10,11 @@ import (
 	"github.com/notbenites/notbenites.github.io/tools/internal/content"
 	"github.com/notbenites/notbenites.github.io/tools/internal/frontmatter"
 	"github.com/notbenites/notbenites.github.io/tools/internal/slug"
+	"github.com/notbenites/notbenites.github.io/tools/internal/tags"
 )
+
+// MaxTags é o máximo de tags por post.
+const MaxTags = 4
 
 // Severity diferencia erro (falha o check) de aviso (só informa).
 type Severity int
@@ -70,6 +74,7 @@ type file struct {
 	doc   *frontmatter.Doc
 	draft bool
 	date  string
+	tags  []string
 }
 
 // Run valida todos os posts sob root/content.
@@ -83,10 +88,27 @@ func Run(root string) ([]Problem, error) {
 		c.err(s.Rel, "%s", s.Msg)
 	}
 
+	reg, err := tags.Load(root)
+	if err != nil {
+		c.err(tags.File, "%v", err)
+		reg, _ = tags.Parse(nil)
+	}
+	for _, msg := range reg.Problems() {
+		c.err(tags.File, "%s", msg)
+	}
+
 	bySlug := map[string][]string{}
+	used := map[string]bool{}
 	for _, p := range posts {
 		bySlug[p.Slug] = append(bySlug[p.Slug], p.Rel())
-		checkPost(c, p)
+		for _, t := range checkPost(c, reg, p) {
+			used[t] = true
+		}
+	}
+	for _, t := range reg.Tags() {
+		if !used[t.Key] {
+			c.warn(tags.File, "tag %q cadastrada sem nenhum post", t.Key)
+		}
 	}
 	for s, dirs := range bySlug {
 		if len(dirs) > 1 {
@@ -106,7 +128,8 @@ func Run(root string) ([]Problem, error) {
 	return c.list, nil
 }
 
-func checkPost(c *collector, p content.Post) {
+// checkPost valida a pasta de um post e devolve as tags PT canônicas usadas.
+func checkPost(c *collector, reg *tags.Registry, p content.Post) []string {
 	dir := p.Rel()
 	if !slug.Valid(p.Slug) {
 		c.err(dir, "nome da pasta %q não é um slug válido (use %q)", p.Slug, slug.Make(p.Slug))
@@ -117,13 +140,21 @@ func checkPost(c *collector, p content.Post) {
 
 	var pt, en *file
 	if p.HasPT {
-		pt = checkFile(c, p, filepath.ToSlash(filepath.Join(dir, content.PTFile)), p.PTPath(), false)
+		pt = checkFile(c, reg, p, filepath.ToSlash(filepath.Join(dir, content.PTFile)), p.PTPath(), false)
 	}
 	if p.HasEN {
-		en = checkFile(c, p, filepath.ToSlash(filepath.Join(dir, content.ENFile)), p.ENPath(), true)
+		en = checkFile(c, reg, p, filepath.ToSlash(filepath.Join(dir, content.ENFile)), p.ENPath(), true)
+	}
+	var used []string
+	if pt != nil {
+		for _, t := range pt.tags {
+			if k, kind := reg.Resolve(t); kind != tags.Unknown {
+				used = append(used, k)
+			}
+		}
 	}
 	if pt == nil || en == nil {
-		return
+		return used
 	}
 
 	// Par PT/EN (seção 6.3 da especificação).
@@ -133,9 +164,38 @@ func checkPost(c *collector, p content.Post) {
 	if !en.draft && pt.draft {
 		c.err(en.rel, "tradução publicada (draft: false) de um post que ainda é rascunho em PT")
 	}
+	// Tags do EN = mapeamento das tags do PT (só dá para comparar se o PT está correto).
+	if want, bad := reg.ToEN(pt.tags); len(bad) == 0 && len(pt.tags) > 0 && !sameSet(want, en.tags) {
+		msg := "tags %v não correspondem às do PT; pelo cadastro deveriam ser %v"
+		if en.draft {
+			c.warn(en.rel, msg, en.tags, want)
+		} else {
+			c.err(en.rel, msg, en.tags, want)
+		}
+	}
+	return used
 }
 
-func checkFile(c *collector, p content.Post, rel, path string, isEN bool) *file {
+func sameSet(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	set := map[string]int{}
+	for _, x := range a {
+		set[x]++
+	}
+	for _, x := range b {
+		set[x]--
+	}
+	for _, n := range set {
+		if n != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func checkFile(c *collector, reg *tags.Registry, p content.Post, rel, path string, isEN bool) *file {
 	doc, err := frontmatter.ReadFile(path)
 	if err != nil {
 		c.err(rel, "%v", err)
@@ -152,7 +212,7 @@ func checkFile(c *collector, p content.Post, rel, path string, isEN bool) *file 
 	f.draft = draft
 	need := func(format string, a ...any) {
 		if draft {
-			c.warn(rel, format+" (obrigatório para publicar)", a...)
+			c.warn(rel, "rascunho: "+format, a...)
 		} else {
 			c.err(rel, format, a...)
 		}
@@ -185,8 +245,11 @@ func checkFile(c *collector, p content.Post, rel, path string, isEN bool) *file 
 	// tags (as regras de tags controladas ficam em data/tags.yml)
 	if !doc.Has("tags") {
 		c.err(rel, "campo tags ausente (use tags: [] enquanto for rascunho)")
-	} else if _, ok := doc.List("tags"); !ok {
+	} else if list, ok := doc.List("tags"); !ok {
 		c.err(rel, "tags precisa ser uma lista (ex.: tags: [llm, go])")
+	} else {
+		f.tags = list
+		checkTags(c, reg, rel, list, isEN, need)
 	}
 
 	// slug: só no EN
@@ -200,4 +263,41 @@ func checkFile(c *collector, p content.Post, rel, path string, isEN bool) *file 
 		c.err(rel, "slug %q inválido (use %q)", s, slug.Make(s))
 	}
 	return f
+}
+
+// checkTags aplica as regras de tags controladas (data/tags.yml). Em rascunho,
+// tag errada é aviso; em post publicado, é erro.
+func checkTags(c *collector, reg *tags.Registry, rel string, list []string, isEN bool, need func(string, ...any)) {
+	switch {
+	case len(list) == 0:
+		need("nenhuma tag (use de 1 a %d, de data/tags.yml)", MaxTags)
+	case len(list) > MaxTags:
+		c.err(rel, "%d tags; o máximo é %d", len(list), MaxTags)
+	}
+	seen := map[string]bool{}
+	for _, t := range list {
+		if seen[t] {
+			c.err(rel, "tag %q repetida", t)
+			continue
+		}
+		seen[t] = true
+		if isEN {
+			if _, ok := reg.FromEN(t); ok {
+				continue
+			}
+			if k, kind := reg.Resolve(t); kind != tags.Unknown {
+				tag, _ := reg.Get(k)
+				need("tag %q é a forma em PT; no index.en.md use %q", t, tag.EN)
+				continue
+			}
+			need("tag em inglês %q não existe em %s.%s", t, tags.File, reg.Hint(t))
+			continue
+		}
+		switch k, kind := reg.Resolve(t); kind {
+		case tags.Alias:
+			need("tag %q é alias de %q; use a forma canônica %q", t, k, k)
+		case tags.Unknown:
+			need("tag %q não existe em %s.%s", t, tags.File, reg.Hint(t))
+		}
+	}
 }

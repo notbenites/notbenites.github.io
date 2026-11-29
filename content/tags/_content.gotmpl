@@ -1,0 +1,15 @@
+{{- /*
+Gera as páginas de tag em PT (/tags/<chave>/) a partir de data/tags.yml,
+com o nome de exibição (label_pt) como título e a descrição como conteúdo.
+O translationKey liga cada tag à versão em inglês (_content.en.gotmpl), para
+o alternador de idioma levar de /tags/tdah/ a /en/tags/adhd/.
+*/ -}}
+{{- range $key, $t := hugo.Data.tags -}}
+  {{- $.AddPage (dict
+    "path" $key
+    "kind" "term"
+    "title" $t.label_pt
+    "translationKey" (printf "tag-%s" $key)
+    "content" (dict "mediaType" "text/markdown" "value" ($t.description | default ""))
+  ) -}}
+{{- end -}}

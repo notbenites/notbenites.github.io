@@ -37,10 +37,21 @@ draft: false
 	dir = "content/2026/11/29/estudando-clps/"
 )
 
+// Cadastro usado pelos testes: clp/plc é usada pelos posts de exemplo.
+const registry = `clp:
+  en: plc
+  label_pt: CLP
+  label_en: PLC
+  aliases: [clps, controlador-logico]
+`
+
 func run(t *testing.T, files map[string]string) []Problem {
 	t.Helper()
 	root := t.TempDir()
 	write(t, root, "content/sobre/index.md", "qualquer coisa, fora das regras de post")
+	if _, ok := files["data/tags.yml"]; !ok {
+		write(t, root, "data/tags.yml", registry)
+	}
 	for rel, data := range files {
 		write(t, root, rel, data)
 	}
@@ -66,8 +77,8 @@ draft: true
 	if HasErrors(ps) {
 		t.Fatalf("esperava nenhum erro, veio:\n%v", ps)
 	}
-	// O rascunho gera só aviso de description vazia.
-	if len(ps) != 1 || ps[0].Sev != Warning || !strings.Contains(ps[0].Msg, "description vazia") {
+	// O rascunho gera só avisos: description vazia e nenhuma tag.
+	if len(ps) != 2 || !strings.Contains(ps[0].Msg, "rascunho: description vazia") || !strings.Contains(ps[1].Msg, "rascunho: nenhuma tag") {
 		t.Errorf("avisos = %v", ps)
 	}
 }
@@ -182,6 +193,63 @@ func TestErrors(t *testing.T) {
 			file:  "content/2026/nov", want: "pasta de mês",
 		},
 		{
+			name:  "tag inexistente com sugestão",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[clpp]", 1))},
+			file:  dir + "index.md", want: `tag "clpp" não existe em data/tags.yml. Você quis dizer "clp"?`,
+		},
+		{
+			name:  "tag inexistente sem sugestão",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[culinaria]", 1))},
+			file:  dir + "index.md", want: "cadastre com make tag-add",
+		},
+		{
+			name:  "alias no lugar da canônica",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[clps]", 1))},
+			file:  dir + "index.md", want: `tag "clps" é alias de "clp"`,
+		},
+		{
+			name:  "nenhuma tag em post publicado",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[]", 1))},
+			file:  dir + "index.md", want: "nenhuma tag",
+		},
+		{
+			name:  "mais de 4 tags",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[clp, a, b, c, d]", 1))},
+			file:  dir + "index.md", want: "5 tags; o máximo é 4",
+		},
+		{
+			name:  "tag repetida",
+			files: map[string]string{dir + "index.md": fm(strings.Replace(okPT, "[clp]", "[clp, clp]", 1))},
+			file:  dir + "index.md", want: `tag "clp" repetida`,
+		},
+		{
+			name: "EN com tag PT",
+			files: map[string]string{
+				dir + "index.md":    fm(okPT),
+				dir + "index.en.md": fm(strings.Replace(okEN, "[plc]", "[clp]", 1)),
+			},
+			file: dir + "index.en.md", want: `tag "clp" é a forma em PT; no index.en.md use "plc"`,
+		},
+		{
+			name: "EN com tags diferentes do mapeamento",
+			files: map[string]string{
+				"data/tags.yml":     registry + "go:\n  en: go\n  label_pt: Go\n  label_en: Go\n",
+				dir + "index.md":    fm(strings.Replace(okPT, "[clp]", "[clp, go]", 1)),
+				dir + "index.en.md": fm(okEN),
+			},
+			file: dir + "index.en.md", want: "deveriam ser [plc go]",
+		},
+		{
+			name:  "cadastro com alias repetido",
+			files: map[string]string{"data/tags.yml": registry + "go:\n  en: go\n  label_pt: Go\n  label_en: Go\n  aliases: [clps]\n", dir + "index.md": fm(okPT)},
+			file:  "data/tags.yml", want: `alias "clps" aparece nas tags`,
+		},
+		{
+			name:  "cadastro com YAML quebrado",
+			files: map[string]string{"data/tags.yml": "clp: [\n", dir + "index.md": fm(okPT)},
+			file:  "data/tags.yml", want: "YAML inválido",
+		},
+		{
 			name: "slug repetido em datas diferentes",
 			files: map[string]string{
 				dir + "index.md": fm(okPT),
@@ -232,5 +300,22 @@ func TestValidDate(t *testing.T) {
 		if ValidDate(s) {
 			t.Errorf("ValidDate(%q) = true", s)
 		}
+	}
+}
+
+func TestUnusedTagWarning(t *testing.T) {
+	ps := run(t, map[string]string{
+		"data/tags.yml":  registry + "go:\n  en: go\n  label_pt: Go\n  label_en: Go\n",
+		dir + "index.md": fm(okPT),
+	})
+	if HasErrors(ps) || len(ps) != 1 || ps[0].File != "data/tags.yml" || !strings.Contains(ps[0].Msg, `tag "go" cadastrada sem nenhum post`) {
+		t.Errorf("esperava só o aviso de tag sem post: %v", ps)
+	}
+}
+
+func TestDraftWithAliasIsWarning(t *testing.T) {
+	ps := run(t, map[string]string{dir + "index.md": fm(strings.Replace(strings.Replace(okPT, "[clp]", "[clps]", 1), "draft: false", "draft: true", 1))})
+	if HasErrors(ps) {
+		t.Errorf("alias em rascunho deveria ser só aviso: %v", ps)
 	}
 }

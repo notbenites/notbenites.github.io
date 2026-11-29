@@ -16,6 +16,7 @@ import (
 	"github.com/notbenites/notbenites.github.io/tools/internal/frontmatter"
 	"github.com/notbenites/notbenites.github.io/tools/internal/gitutil"
 	"github.com/notbenites/notbenites.github.io/tools/internal/slug"
+	tagreg "github.com/notbenites/notbenites.github.io/tools/internal/tags"
 )
 
 // Fuso do blog. Datas são gravadas com o offset explícito (ex.: -03:00).
@@ -61,12 +62,13 @@ type NewFields struct {
 	Tags        []string
 }
 
-// ParseTags interpreta "llm, Go  automação" como [llm go automacao]:
-// separa por vírgula ou espaço, normaliza como slug e remove repetidas.
+// ParseTags interpreta "LLM, Automação industrial" como
+// [llm automacao-industrial]: separa por vírgula, normaliza cada item como
+// slug (espaços viram hífens) e remove repetidas.
 func ParseTags(s string) []string {
 	var out []string
 	seen := map[string]bool{}
-	for _, f := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ' ' || r == '\t' }) {
+	for _, f := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == '\n' }) {
 		t := slug.Make(f)
 		if t != "" && !seen[t] {
 			seen[t] = true
@@ -108,7 +110,15 @@ func New(e Env, f NewFields) (string, error) {
 	doc.SetString("title", title)
 	doc.SetDate("date", now.Format(check.DateLayout))
 	doc.SetString("description", strings.TrimSpace(f.Description))
-	doc.SetList("tags", f.Tags)
+	reg, err := tagreg.Load(e.Root)
+	if err != nil {
+		return "", err
+	}
+	postTags, notes := NormalizeTags(reg, f.Tags)
+	for _, n := range notes {
+		e.printf("Aviso: %s\n", n)
+	}
+	doc.SetList("tags", postTags)
 	doc.SetBool("draft", true)
 	doc.Body = "\n"
 
@@ -178,6 +188,14 @@ func Publish(e Env, slugArg string) (string, error) {
 	}
 	if len(missing) > 0 {
 		return "", fmt.Errorf("preencha antes de publicar: %s (em %s)", strings.Join(missing, ", "), e.rel(p.PTPath()))
+	}
+	reg, err := tagreg.Load(e.Root)
+	if err != nil {
+		return "", err
+	}
+	ptTags, _ := pt.List("tags")
+	if probs := TagProblems(reg, ptTags); len(probs) > 0 {
+		return "", fmt.Errorf("corrija as tags antes de publicar (em %s):\n  - %s", e.rel(p.PTPath()), strings.Join(probs, "\n  - "))
 	}
 
 	var en *frontmatter.Doc
@@ -261,14 +279,22 @@ func Translate(e Env, slugArg string) (string, error) {
 	if !check.ValidDate(date) {
 		return "", fmt.Errorf("date do PT inválida (%q); corrija antes de traduzir", date)
 	}
-	tags, _ := pt.List("tags")
+	reg, err := tagreg.Load(e.Root)
+	if err != nil {
+		return "", err
+	}
+	ptTags, _ := pt.List("tags")
+	enTags, bad := reg.ToEN(ptTags)
+	if len(bad) > 0 {
+		return "", fmt.Errorf("tags do PT sem correspondência em %s: %s; corrija o PT (make check mostra o motivo) antes de traduzir", tagreg.File, strings.Join(bad, ", "))
+	}
 
 	en, _ := frontmatter.Parse([]byte("---\n---\n"))
 	en.SetString("title", "")
 	en.SetString("slug", "")
 	en.SetDate("date", date)
 	en.SetString("description", "")
-	en.SetList("tags", tags)
+	en.SetList("tags", enTags)
 	en.SetBool("draft", true)
 	en.Body = "\n"
 	if err := en.WriteFile(p.ENPath()); err != nil {
@@ -327,4 +353,74 @@ func candidates(root string, keep func(content.Post, *frontmatter.Doc) bool) ([]
 		}
 	}
 	return out, nil
+}
+
+// NormalizeTags troca aliases pela tag canônica e remove repetidas. Tags
+// inexistentes são mantidas, com um aviso e sugestões.
+func NormalizeTags(reg *tagreg.Registry, in []string) (out, notes []string) {
+	seen := map[string]bool{}
+	for _, t := range in {
+		k, kind := reg.Resolve(t)
+		switch kind {
+		case tagreg.Alias:
+			notes = append(notes, fmt.Sprintf("tag %q trocada pela forma canônica %q", t, k))
+		case tagreg.Unknown:
+			k = t
+			notes = append(notes, fmt.Sprintf("tag %q não está cadastrada em %s.%s", t, tagreg.File, reg.Hint(t)))
+		}
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	if len(out) > check.MaxTags {
+		notes = append(notes, fmt.Sprintf("%d tags; o máximo para publicar é %d", len(out), check.MaxTags))
+	}
+	return out, notes
+}
+
+// TagProblems lista o que impede publicar um post com estas tags PT.
+func TagProblems(reg *tagreg.Registry, list []string) []string {
+	var probs []string
+	if len(reg.Problems()) > 0 {
+		probs = append(probs, fmt.Sprintf("o cadastro %s tem problemas; rode make check", tagreg.File))
+	}
+	if len(list) > check.MaxTags {
+		probs = append(probs, fmt.Sprintf("%d tags; o máximo é %d", len(list), check.MaxTags))
+	}
+	for _, t := range list {
+		switch k, kind := reg.Resolve(t); kind {
+		case tagreg.Alias:
+			probs = append(probs, fmt.Sprintf("tag %q é alias; use %q", t, k))
+		case tagreg.Unknown:
+			probs = append(probs, fmt.Sprintf("tag %q não existe.%s", t, reg.Hint(t)))
+		}
+	}
+	return probs
+}
+
+// TagUsage conta em quantos posts (PT) cada tag canônica aparece.
+func TagUsage(root string) (map[string]int, error) {
+	reg, err := tagreg.Load(root)
+	if err != nil {
+		return nil, err
+	}
+	list, err := candidates(root, func(content.Post, *frontmatter.Doc) bool { return true })
+	if err != nil {
+		return nil, err
+	}
+	count := map[string]int{}
+	for _, c := range list {
+		d, err := frontmatter.ReadFile(c.Post.PTPath())
+		if err != nil {
+			continue
+		}
+		ts, _ := d.List("tags")
+		for _, t := range ts {
+			if k, kind := reg.Resolve(t); kind != tagreg.Unknown {
+				count[k]++
+			}
+		}
+	}
+	return count, nil
 }

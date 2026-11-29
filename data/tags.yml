@@ -1,0 +1,14 @@
+# Tags controladas do blog. Cada post usa de 1 a 4 tags, sempre a forma canônica.
+#
+# Para buscar:    make tags q=<termo>
+# Para cadastrar: make tag-add (ou edite à mão e rode make check)
+#
+# Formato de cada tag:
+#
+#   chave-em-pt:              # tag canônica em PT: minúsculas, sem acento, com hífens
+#     en: key-in-english      # tag canônica em EN (usada no index.en.md)
+#     label_pt: Nome em PT    # como aparece no site em PT
+#     label_en: Name in EN    # como aparece no site em EN
+#     aliases: [variacao, outra-forma]   # opcional: formas erradas que apontam para esta
+#     description: "Opcional."
+{}

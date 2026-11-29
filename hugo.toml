@@ -48,23 +48,28 @@ defaultContentLanguageInSubdir = false
       url = "/"
       weight = 1
     [[languages.pt.menu.main]]
+      identifier = "tags"
+      name = "Tags"
+      url = "/tags/"
+      weight = 2
+    [[languages.pt.menu.main]]
       identifier = "sobre"
       name = "Sobre"
       url = "/sobre/"
-      weight = 2
+      weight = 3
     [[languages.pt.menu.main]]
       name = "Buscar"
-      weight = 3
+      weight = 4
       [languages.pt.menu.main.params]
         type = "search"
     [[languages.pt.menu.main]]
       name = "Idioma"
-      weight = 4
+      weight = 5
       [languages.pt.menu.main.params]
         type = "language-switch"
     [[languages.pt.menu.main]]
       name = "Tema"
-      weight = 5
+      weight = 6
       [languages.pt.menu.main.params]
         type = "theme-toggle"
 
@@ -83,23 +88,28 @@ defaultContentLanguageInSubdir = false
       url = "/en/"
       weight = 1
     [[languages.en.menu.main]]
+      identifier = "tags"
+      name = "Tags"
+      url = "/en/tags/"
+      weight = 2
+    [[languages.en.menu.main]]
       identifier = "sobre"
       name = "About"
       url = "/en/about/"
-      weight = 2
+      weight = 3
     [[languages.en.menu.main]]
       name = "Search"
-      weight = 3
+      weight = 4
       [languages.en.menu.main.params]
         type = "search"
     [[languages.en.menu.main]]
       name = "Language"
-      weight = 4
+      weight = 5
       [languages.en.menu.main.params]
         type = "language-switch"
     [[languages.en.menu.main]]
       name = "Theme"
-      weight = 5
+      weight = 6
       [languages.en.menu.main.params]
         type = "theme-toggle"
 
