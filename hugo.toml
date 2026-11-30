@@ -144,6 +144,13 @@ defaultContentLanguageInSubdir = false
     [params.search.flexsearch]
       index = "content"
       tokenize = "forward"
+  # "Resuma com IA" em cada post (layouts/_partials/ai-summary.html):
+  # abre o Claude com o prompt de i18n (aiSummaryPrompt).
+  # style = "card" (cartão abaixo da data) ou "pill" (botão na linha da data).
+  [params.aiSummary]
+    enable = true
+    style = "card"
+    author = "Arthur Benites"
   [params.blog]
     [params.blog.list]
       displayTags = true

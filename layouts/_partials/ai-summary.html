@@ -1,0 +1,33 @@
+{{- /*
+"Resuma com IA" (issue #19): link que abre o Claude em outra aba com um prompt
+pronto para resumir o post e preparar a conversa sobre ele. Nada é gerado
+no build; o resumo é feito pelo Claude a partir da página publicada.
+
+O prompt fica em i18n (aiSummaryPrompt), em PT e EN. Configuração em
+hugo.toml, [params.aiSummary]: enable, style ("card" ou "pill") e author.
+Chamado em layouts/blog/single.html, na linha da data.
+*/ -}}
+{{- $cfg := site.Params.aiSummary -}}
+{{- if and $cfg $cfg.enable (not .Draft) -}}
+  {{- $date := .Date | time.Format (site.Params.dateFormat | default "Jan 2, 2006") -}}
+  {{- $prompt := printf (T "aiSummaryPrompt") .Permalink .Title ($cfg.author | default site.Title) $date -}}
+  {{- $url := printf "https://claude.ai/new?%s" (querify "q" $prompt) -}}
+  {{- $style := $cfg.style | default "card" -}}
+  {{- $sparkles := partial "utils/icon.html" (dict "name" "sparkles" "attributes" `class="nb-ai-icon" aria-hidden="true" focusable="false"`) -}}
+  {{- $external := partial "utils/icon.html" (dict "name" "external-link" "attributes" `class="nb-ai-ext" aria-hidden="true" focusable="false"`) -}}
+  {{- if eq $style "pill" }}
+<a class="nb-ai nb-ai-pill" href="{{ $url }}" target="_blank" rel="noopener" title="{{ T "aiSummaryText" }}">
+  {{ $sparkles }}<span>{{ T "aiSummaryTitle" }}</span>{{ $external }}<span class="nb-sr-only">({{ T "aiSummaryNewTab" }})</span>
+</a>
+  {{- else }}
+<span class="nb-ai-break" aria-hidden="true"></span>
+<a class="nb-ai nb-ai-card" href="{{ $url }}" target="_blank" rel="noopener">
+  <span class="nb-ai-badge">{{ $sparkles }}</span>
+  <span class="nb-ai-copy">
+    <strong>{{ T "aiSummaryTitle" }}</strong>
+    <span>{{ T "aiSummaryText" }}</span>
+  </span>
+  {{ $external }}<span class="nb-sr-only">({{ T "aiSummaryNewTab" }})</span>
+</a>
+  {{- end }}
+{{- end -}}

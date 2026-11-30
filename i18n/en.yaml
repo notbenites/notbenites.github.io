@@ -39,3 +39,21 @@ notFoundText: "This address doesn't exist on the blog. Maybe the post has moved.
 notFoundSearch: "Search the blog"
 notFoundWeb: "Search the web (DuckDuckGo)"
 notFoundHome: "Go to the home page"
+
+# "TL;DR with AI" (layouts/_partials/ai-summary.html).
+# In the prompt: %[1]s = URL, %[2]s = title, %[3]s = author, %[4]s = date.
+aiSummaryTitle: "TL;DR with AI"
+aiSummaryText: "Opens Claude with a summary of this post"
+aiSummaryNewTab: "opens in a new tab"
+aiSummaryPrompt: |-
+  Read the article at this address: %[1]s
+  Title: "%[2]s", by %[3]s, published on %[4]s.
+
+  Use only the content of the article. If you can't open the page, say so and stop: don't summarize from the title or from what you already know about the subject.
+
+  After reading:
+  1. Summarize faithfully and neutrally, without giving opinions and without adding anything that isn't in the text: one sentence with the central idea, up to 5 main points, and the author's conclusion.
+  2. Say, concretely, what only the full text offers (examples, data, code, stories), without giving it all away.
+  3. Mention that the reader can keep asking about the article in this conversation and suggest two questions to start with.
+
+  In the following answers, use the article as the basis. If asked about a concept, explain it from the context in which it appears in the text, looking up outside information when needed, always tied to that context.

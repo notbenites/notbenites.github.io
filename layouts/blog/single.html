@@ -1,7 +1,8 @@
 {{- /*
 Copiado de Hextra v0.13.0 (layouts/blog/single.html) e modificado:
 sem breadcrumb (a seção do ano, /AAAA/, não é gerada; o link quebraria)
-e com anterior/próximo cronológico (_partials/post-nav.html) no lugar do pager.
+e com anterior/próximo cronológico (_partials/post-nav.html) no lugar do pager;
+"Resuma com IA" (_partials/ai-summary.html) na linha da data.
 
 Este arquivo mantém a licença original do Hextra:
 
@@ -68,6 +69,7 @@ SOFTWARE.
               {{- end -}}
             {{- end -}}
           {{- end -}}
+          {{- partial "ai-summary.html" . -}}
         </div>
         <div class="content">
           {{ partial "custom/content-begin.html" . }}

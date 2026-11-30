@@ -48,3 +48,21 @@ notFoundText: "Este endereço não existe no blog. Talvez o post tenha mudado de
 notFoundSearch: "Buscar no blog"
 notFoundWeb: "Buscar na web (DuckDuckGo)"
 notFoundHome: "Ir para o início"
+
+# "Resuma com IA" (layouts/_partials/ai-summary.html).
+# No prompt: %[1]s = endereço, %[2]s = título, %[3]s = autor, %[4]s = data.
+aiSummaryTitle: "Resuma com IA"
+aiSummaryText: "Abre o Claude com um resumo deste post"
+aiSummaryNewTab: "abre em outra aba"
+aiSummaryPrompt: |-
+  Leia o artigo neste endereço: %[1]s
+  Título: "%[2]s", de %[3]s, publicado em %[4]s.
+
+  Use apenas o conteúdo do artigo. Se não conseguir abrir a página, diga isso e pare: não resuma pelo título nem pelo que você já sabe sobre o assunto.
+
+  Depois de ler:
+  1. Resuma de forma fiel e neutra, sem dar opinião e sem acrescentar nada que não esteja no texto: uma frase com a ideia central, até 5 pontos principais e a conclusão do autor.
+  2. Diga, de forma concreta, o que só o texto completo traz (exemplos, dados, código, histórias), sem entregar tudo.
+  3. Avise que dá para continuar perguntando sobre o artigo nesta conversa e sugira duas perguntas para começar.
+
+  Nas próximas respostas, use o artigo como base. Se perguntarem sobre um conceito, explique-o a partir do contexto em que ele aparece no texto, buscando informações de fora quando precisar, sempre ligadas a esse contexto.
