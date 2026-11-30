@@ -1,0 +1,74 @@
+{{- /*
+Carrossel de destaques no topo da home: posts do idioma com featured: true,
+do mais novo para o mais antigo. Some quando não há destaque.
+No PC mostra 3 por vez (setas e contador "1–3 de N"); no celular, 1 por vez,
+deslizando. Sem JavaScript, continua rolando na horizontal.
+Recebe a coleção de posts da home.
+*/ -}}
+{{- $featured := where . "Params.featured" true -}}
+{{- with $featured.ByDate.Reverse }}
+{{- $listDate := site.Params.listDateFormat | default "Jan 2" -}}
+<section class="nb-featured" aria-labelledby="nb-featured-title" data-nb-featured>
+  <div class="nb-featured-head">
+    <h2 class="nb-month-title" id="nb-featured-title"><span>{{ upper (T "featured") }}</span></h2>
+    <div class="nb-featured-nav" hidden>
+      <span class="nb-featured-count" aria-live="polite" data-nb-featured-count></span>
+      <button type="button" data-nb-featured-prev aria-label="{{ T "featuredPrev" }}">
+        {{- partial "utils/icon.html" (dict "name" "chevron-left" "attributes" `aria-hidden="true" focusable="false"`) -}}
+      </button>
+      <button type="button" data-nb-featured-next aria-label="{{ T "featuredNext" }}">
+        {{- partial "utils/icon.html" (dict "name" "chevron-right" "attributes" `aria-hidden="true" focusable="false"`) -}}
+      </button>
+    </div>
+  </div>
+  <ul class="nb-featured-track" data-nb-featured-track>
+    {{- range . }}
+      <li class="nb-post nb-featured-item">
+        <a class="nb-post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <div class="nb-post-meta">
+          <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format $listDate }} {{ .Date.Year }}</time>
+        </div>
+        {{- with .Description }}<p class="nb-post-desc">{{ . }}</p>{{ end }}
+      </li>
+    {{- end }}
+  </ul>
+  <script>
+    (function () {
+      var root = document.querySelector('[data-nb-featured]');
+      if (!root) return;
+      var track = root.querySelector('[data-nb-featured-track]');
+      var items = track.children;
+      var nav = root.querySelector('.nb-featured-nav');
+      var count = root.querySelector('[data-nb-featured-count]');
+      var prev = root.querySelector('[data-nb-featured-prev]');
+      var next = root.querySelector('[data-nb-featured-next]');
+      var template = {{ T "featuredRange" }};
+      function step() {
+        return items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
+      }
+      function update() {
+        var s = step();
+        var perView = Math.max(1, Math.round(track.clientWidth / s));
+        var first = Math.min(items.length - 1, Math.round(track.scrollLeft / s));
+        var last = Math.min(items.length, first + perView);
+        count.textContent = template.replace('%d', first + 1).replace('%d', last).replace('%d', items.length);
+        prev.disabled = first <= 0;
+        next.disabled = last >= items.length;
+        nav.hidden = items.length <= perView;
+      }
+      function go(dir) {
+        var s = step();
+        var perView = Math.max(1, Math.round(track.clientWidth / s));
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: dir * perView * s, behavior: reduce ? 'auto' : 'smooth' });
+      }
+      prev.addEventListener('click', function () { go(-1); });
+      next.addEventListener('click', function () { go(1); });
+      var t;
+      track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(update, 60); });
+      window.addEventListener('resize', update);
+      update();
+    })();
+  </script>
+</section>
+{{- end }}

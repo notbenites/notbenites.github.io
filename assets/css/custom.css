@@ -656,6 +656,127 @@ html.dark .nb-footer-title {
   }
 }
 
+/* Carrossel de destaques na home (layouts/_partials/featured.html).
+   Rolagem horizontal com scroll-snap; 3 por vez no PC, 1 (e um pedaço do
+   próximo) no celular. Os cartões reaproveitam o estilo .nb-post. */
+.nb-featured {
+  margin-top: 1.5rem;
+}
+
+.nb-featured + .nb-list .nb-month:first-child {
+  margin-top: 3rem;
+}
+
+.nb-featured-head {
+  position: relative;
+}
+
+.nb-featured-nav {
+  position: absolute;
+  top: -0.35rem;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nb-featured-nav[hidden] {
+  display: none;
+}
+
+.nb-featured-count {
+  margin-right: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.nb-featured-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  color: #374151;
+  cursor: pointer;
+}
+
+.nb-featured-nav button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.nb-featured-nav button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.nb-featured-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.nb-featured-nav button:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 1px;
+}
+
+.nb-featured-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 1.5rem) / 3);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.nb-featured-item {
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+}
+
+.nb-featured-item .nb-post-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .nb-featured-track {
+    grid-auto-columns: 85%;
+  }
+}
+
+html.dark .nb-featured-count {
+  color: #9ca3af;
+}
+
+html.dark .nb-featured-nav button {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #d1d5db;
+}
+
+html.dark .nb-featured-nav button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Carrossel: sem a barra de rolagem (no PC há setas; no celular, o dedo). */
+.nb-featured-track {
+  scrollbar-width: none;
+}
+
+.nb-featured-track::-webkit-scrollbar {
+  display: none;
+}
+
 /* Página de uma tag */
 .nb-term-header {
   margin-top: 1.5rem;

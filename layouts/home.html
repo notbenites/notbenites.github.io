@@ -1,5 +1,6 @@
 {{- /*
-Home do blog: todos os posts do idioma atual (_partials/post-list.html).
+Home do blog: carrossel de destaques (_partials/featured.html) e todos os
+posts do idioma atual (_partials/post-list.html).
 A versão EN só tem posts traduzidos, porque o Hugo só cria a página EN
 quando existe index.en.md.
 */ -}}
@@ -12,7 +13,9 @@ quando existe index.en.md.
         <h1 class="nb-sr-only">{{ site.Title }}</h1>
         {{ with .Content }}<div class="content nb-home-intro">{{ . }}</div>{{ end }}
 
-        {{ partial "post-list.html" (where site.RegularPages "Type" "blog") }}
+        {{- $posts := where site.RegularPages "Type" "blog" }}
+        {{ partial "featured.html" $posts }}
+        {{ partial "post-list.html" $posts }}
         {{ partial "custom/page-end.html" . }}
       </main>
     </article>

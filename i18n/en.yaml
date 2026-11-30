@@ -36,6 +36,14 @@ searchTagPostOne: "%d post"
 searchTagPostMany: "%d posts"
 searchTagSee: "See the posts tagged %s"
 
+# Featured carousel (layouts/_partials/featured.html). In featuredRange,
+# the three %d are: first, last and total.
+featured: "Featured"
+featuredRange: "%d–%d of %d"
+featuredPrev: "Previous featured posts"
+featuredNext: "Next featured posts"
+
+
 # Web search (DuckDuckGo) and 404 page. %s = search term.
 searchWeb: "Search the web for “%s”"
 searchWebEmpty: "Nothing found on the blog. Search the web for “%s”?"
