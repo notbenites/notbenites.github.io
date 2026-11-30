@@ -510,3 +510,134 @@ html.dark .nb-notfound-primary {
   border-color: rgba(96, 165, 250, 0.5);
   background: rgba(96, 165, 250, 0.12);
 }
+
+/* Página de todas as tags: um cartão por tag (layouts/taxonomy.html).
+   Mesmo fundo e hover dos blocos da home. */
+.nb-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nb-tag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.6rem;
+  background: rgba(0, 0, 0, 0.022);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nb-tag-card:hover,
+.nb-tag-card:focus-within {
+  background: rgba(0, 0, 0, 0.045);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.nb-tag-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nb-tag-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nb-tag-name::before {
+  content: "#";
+  margin-right: 0.1rem;
+  opacity: 0.45;
+}
+
+.nb-tag-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nb-tag-count {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.nb-tag-desc {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.nb-tag-latest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: auto 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.nb-tag-latest li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nb-tag-latest a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nb-tag-latest a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nb-tag-latest time {
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+html.dark .nb-tag-card {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .nb-tag-card:hover,
+html.dark .nb-tag-card:focus-within {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .nb-tag-count,
+html.dark .nb-tag-latest time {
+  color: #9ca3af;
+}
+
+html.dark .nb-tag-desc {
+  color: #c3c8d0;
+}
+
+html.dark .nb-tag-latest {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-tag-card {
+    transition: none;
+  }
+}

@@ -25,6 +25,13 @@ nextPost: "Próximo"
 footerLinks: "Links do rodapé"
 noPostsInTag: "Nenhum post com esta tag ainda."
 
+# Página de todas as tags (layouts/taxonomy.html).
+tagsCount:
+  one: "{{ .Count }} tag com posts"
+  other: "{{ .Count }} tags com posts"
+noTags: "Nenhuma tag com posts ainda."
+
+
 # Busca por #tag (assets/js/tag-search.js). %d = número, %s = nome da tag.
 searchTagHint: "Dica: digite #tag para ver os posts de uma tag."
 searchTagCross: "Use #tag1 #tag2 para posts com as duas; # sozinho lista todas."
