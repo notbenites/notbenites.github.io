@@ -22,3 +22,13 @@ searchTagCross: "Use #tag1 #tag2 for posts with both; # alone lists all tags."
 searchTagPostOne: "%d post"
 searchTagPostMany: "%d posts"
 searchTagSee: "See the posts tagged %s"
+
+# Web search (DuckDuckGo) and 404 page. %s = search term.
+searchWeb: "Search the web for “%s”"
+searchWebEmpty: "Nothing found on the blog. Search the web for “%s”?"
+searchWebVia: "DuckDuckGo, this site only"
+notFoundTitle: "Page not found"
+notFoundText: "This address doesn't exist on the blog. Maybe the post has moved."
+notFoundSearch: "Search the blog"
+notFoundWeb: "Search the web (DuckDuckGo)"
+notFoundHome: "Go to the home page"
