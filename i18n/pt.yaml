@@ -18,6 +18,12 @@ articles:
   one: "{{ .Count }} artigo"
   other: "{{ .Count }} artigos"
 noPosts: "Nenhum post publicado ainda."
+
+# Alternador lista × grade (layouts/_partials/post-list.html).
+viewLabel: "Visualização dos posts"
+viewList: "Lista"
+viewGrid: "Grade"
+
 draft: "rascunho"
 postNavigation: "Navegação entre posts"
 previousPost: "Anterior"

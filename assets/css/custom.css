@@ -182,6 +182,109 @@ html.dark .nb-post:focus-within {
   }
 }
 
+/* Alternador lista × grade (layouts/_partials/post-list.html) */
+.nb-view-toggle {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: 1rem 0 -0.5rem;
+}
+
+.nb-view-toggle[hidden] {
+  display: none;
+}
+
+.nb-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.nb-view-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.nb-view-toggle button:hover {
+  color: #111827;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.nb-view-toggle button[aria-pressed="true"] {
+  color: #111827;
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nb-view-toggle button:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 1px;
+}
+
+html.dark .nb-view-toggle button {
+  color: #9ca3af;
+}
+
+html.dark .nb-view-toggle button:hover,
+html.dark .nb-view-toggle button[aria-pressed="true"] {
+  color: #f3f4f6;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .nb-view-toggle button[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Grade: cartões com a descrição em até 3 linhas */
+.nb-view-grid .nb-post {
+  display: flex;
+  flex-direction: column;
+}
+
+.nb-view-grid .nb-post-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Tipografia (v2): títulos com serifa do sistema; datas e tags em
+   monoespaçada. Sem fontes baixadas. */
+.nb-post-title,
+.nb-post-h1,
+.nb-term-title,
+.nb-tag-name,
+.nb-post-nav-title,
+.nb-footer-title {
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+}
+
+.nb-post-h1,
+.nb-term-title {
+  letter-spacing: -0.005em;
+}
+
+.nb-post-meta time,
+.nb-post-meta .nb-post-tags a,
+.nb-post-date,
+.nb-tag-latest time,
+.nb-tag-count,
+.nb-month-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.nb-post-meta time,
+.nb-post-meta .nb-post-tags a {
+  font-size: 0.78rem;
+}
+
 /* Post: anterior/próximo */
 .nb-post-nav {
   display: grid;
@@ -226,6 +329,72 @@ html.dark .nb-post:focus-within {
   }
   .nb-next {
     grid-column: 1;
+  }
+}
+
+/* Rodapé: o Hextra repete idioma e tema numa faixa acima do nosso rodapé
+   (já estão no menu, no PC e no celular). Some com a faixa e a linha. */
+.hextra-footer > div:first-child:not(.hextra-custom-footer),
+.hextra-footer > div:first-child:not(.hextra-custom-footer) + hr {
+  display: none;
+}
+
+/* Subtítulos do texto na mesma serifa dos títulos */
+.content h2,
+.content h3,
+.content h4 {
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+}
+
+/* Anterior/próximo no celular: os dois alinhados à esquerda, mais compactos */
+@media (max-width: 640px) {
+  .nb-post-nav {
+    gap: 1.25rem;
+    margin: 1.5rem 0 1rem;
+    padding-top: 1.5rem;
+  }
+  .nb-next {
+    text-align: left;
+  }
+  .nb-post-nav-title {
+    font-size: 1.05rem;
+  }
+}
+
+/* Grade contínua: sem separação por mês (um mês com 1 post deixaria meia
+   linha vazia). Os meses e listas viram "transparentes" para o grid, e a
+   data ganha o ano. Na lista, o ano continua escondido. */
+.nb-post-year {
+  display: none;
+}
+
+.nb-view-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.nb-view-grid .nb-view-toggle {
+  grid-column: 1 / -1;
+  margin-bottom: 0.5rem;
+}
+
+.nb-view-grid .nb-month,
+.nb-view-grid .nb-post-list {
+  display: contents;
+}
+
+.nb-view-grid .nb-month-title {
+  display: none;
+}
+
+.nb-view-grid .nb-post-year {
+  display: inline;
+}
+
+@media (max-width: 640px) {
+  .nb-view-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
