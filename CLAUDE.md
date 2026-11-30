@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Blog pessoal do Arthur Benites da Silva. Hugo Extended + tema Hextra (Hugo Module),
+Blog pessoal do Arthur Benites. Hugo Extended + tema Hextra (Hugo Module),
 publicado no GitHub Pages em https://notbenites.github.io/.
 Conteúdo em PT-BR; inglês é tradução opcional.
 
