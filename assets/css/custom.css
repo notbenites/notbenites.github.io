@@ -261,6 +261,160 @@ html.dark .nb-draft {
   color: #fcd34d;
 }
 
+/* "Resuma com IA" no post (layouts/_partials/ai-summary.html).
+   card: cartão numa linha própria abaixo da data; pill: botão na linha da data. */
+.nb-ai {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nb-ai-card {
+  flex-basis: 100%;
+  max-width: max-content;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.45rem;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 0.6rem;
+  background: rgba(0, 0, 0, 0.025);
+}
+
+.nb-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+.nb-ai-copy {
+  display: grid;
+  line-height: 1.3;
+}
+
+.nb-ai-copy strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.nb-ai-copy > span {
+  font-size: 0.82rem;
+  color: #374151;
+}
+
+.nb-ai-card .nb-ai-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.nb-ai-card .nb-ai-ext {
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.4rem;
+  color: #2563eb;
+  opacity: 0.8;
+}
+
+.nb-ai-pill {
+  gap: 0.35rem;
+  margin-left: 0.6rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.1);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1d4ed8;
+}
+
+.nb-ai-pill .nb-ai-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.nb-ai-pill .nb-ai-ext {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0.8;
+}
+
+.nb-ai-card:hover,
+.nb-ai-card:focus-visible {
+  border-color: rgba(59, 130, 246, 0.6);
+  background: rgba(59, 130, 246, 0.05);
+}
+
+.nb-ai-pill:hover,
+.nb-ai-pill:focus-visible {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.nb-ai:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+
+html.dark .nb-ai-card {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html.dark .nb-ai-badge {
+  background: rgba(96, 165, 250, 0.15);
+  color: #93c5fd;
+}
+
+html.dark .nb-ai-copy strong,
+html.dark .nb-ai-card .nb-ai-ext {
+  color: #93c5fd;
+}
+
+html.dark .nb-ai-copy > span {
+  color: #d1d5db;
+}
+
+html.dark .nb-ai-card:hover,
+html.dark .nb-ai-card:focus-visible {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(96, 165, 250, 0.07);
+}
+
+html.dark .nb-ai-pill {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.12);
+  color: #bfdbfe;
+}
+
+html.dark .nb-ai-pill:hover,
+html.dark .nb-ai-pill:focus-visible {
+  background: rgba(96, 165, 250, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-ai {
+    transition: none;
+  }
+}
+
+/* O cartão "Resuma com IA" vai para uma linha própria, abaixo da data. */
+.nb-ai-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.nb-ai-card {
+  margin-top: 0.75rem;
+}
+
 /* Rodapé: nome e licença à esquerda, links à direita */
 .nb-footer {
   display: flex;
