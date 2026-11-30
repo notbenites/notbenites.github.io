@@ -150,7 +150,10 @@ defaultContentLanguageInSubdir = false
   [params.aiSummary]
     enable = true
     style = "card"
-    author = "Arthur Benites"
+  # Autor do blog: metadados dos posts (modo leitura, prévias de link,
+  # buscadores) e o prompt do "Resuma com IA". O link é a página Sobre.
+  [params.author]
+    name = "Arthur Benites"
   [params.blog]
     [params.blog.list]
       displayTags = true

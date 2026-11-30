@@ -1,0 +1,10 @@
+{{- /*
+Autor do blog, de [params.author] no hugo.toml: devolve {name, url}.
+url é a página Sobre do idioma atual (absoluta), se existir.
+Usado pelos metadados (opengraph.html, custom/head-end.html) e pelo
+"Resuma com IA" (ai-summary.html).
+*/ -}}
+{{- $name := site.Params.author.name | default site.Title -}}
+{{- $url := "" -}}
+{{- with site.GetPage "/sobre" }}{{ $url = .Permalink }}{{ end -}}
+{{- return (dict "name" $name "url" $url) -}}

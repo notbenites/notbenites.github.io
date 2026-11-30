@@ -4,13 +4,14 @@ pronto para resumir o post e preparar a conversa sobre ele. Nada é gerado
 no build; o resumo é feito pelo Claude a partir da página publicada.
 
 O prompt fica em i18n (aiSummaryPrompt), em PT e EN. Configuração em
-hugo.toml, [params.aiSummary]: enable, style ("card" ou "pill") e author.
+hugo.toml, [params.aiSummary]: enable e style ("card" ou "pill"). O autor vem
+de [params.author] (_partials/meta/author.html).
 Chamado em layouts/blog/single.html, na linha da data.
 */ -}}
 {{- $cfg := site.Params.aiSummary -}}
 {{- if and $cfg $cfg.enable (not .Draft) -}}
   {{- $date := .Date | time.Format (site.Params.dateFormat | default "Jan 2, 2006") -}}
-  {{- $prompt := printf (T "aiSummaryPrompt") .Permalink .Title ($cfg.author | default site.Title) $date -}}
+  {{- $prompt := printf (T "aiSummaryPrompt") .Permalink .Title (partial "meta/author.html" .).name $date -}}
   {{- $url := printf "https://claude.ai/new?%s" (querify "q" $prompt) -}}
   {{- $style := $cfg.style | default "card" -}}
   {{- $sparkles := partial "utils/icon.html" (dict "name" "sparkles" "attributes" `class="nb-ai-icon" aria-hidden="true" focusable="false"`) -}}
