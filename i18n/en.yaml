@@ -9,6 +9,12 @@ articles:
   one: "{{ .Count }} article"
   other: "{{ .Count }} articles"
 noPosts: "No posts published yet."
+
+# List × grid toggle (layouts/_partials/post-list.html).
+viewLabel: "Post layout"
+viewList: "List"
+viewGrid: "Grid"
+
 draft: "draft"
 postNavigation: "Post navigation"
 previousPost: "Previous"

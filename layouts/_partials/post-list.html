@@ -3,13 +3,28 @@ Lista de posts em blocos, do mais novo para o mais antigo, agrupados por mês
 ("NOVEMBRO 2026 · 3 artigos"). Usada na home e nas páginas de tag.
 Recebe a coleção de posts; sem posts, mostra a mensagem "noPosts".
 Rascunhos só existem no servidor local (make serve) e ganham a etiqueta.
+
+Alternador lista × grade: botões no topo da lista; na grade, os meses somem
+e os cartões seguem contínuos, com o ano na data; a escolha fica no
+localStorage ("nb-view") e vale para a home e as páginas de tag. O script
+logo depois da lista aplica a escolha antes da página aparecer (sem piscar).
 */ -}}
 {{- $posts := .ByDate.Reverse -}}
 {{- $listDate := site.Params.listDateFormat | default "Jan 2" -}}
 {{- if not $posts }}
   <p class="nb-empty">{{ T "noPosts" }}</p>
 {{- else }}
-  <div class="nb-list">
+  <div class="nb-list" data-nb-list>
+  <div class="nb-view-toggle" role="group" aria-label="{{ T "viewLabel" }}" hidden>
+    <button type="button" data-nb-view="list" aria-pressed="true" title="{{ T "viewList" }}">
+      {{- partial "utils/icon.html" (dict "name" "view-list" "attributes" `aria-hidden="true" focusable="false"`) -}}
+      <span>{{ T "viewList" }}</span>
+    </button>
+    <button type="button" data-nb-view="grid" aria-pressed="false" title="{{ T "viewGrid" }}">
+      {{- partial "utils/icon.html" (dict "name" "view-grid" "attributes" `aria-hidden="true" focusable="false"`) -}}
+      <span>{{ T "viewGrid" }}</span>
+    </button>
+  </div>
   {{- range $posts.GroupByDate "2006-01" }}
     {{- $month := (index .Pages 0).Date | time.Format "January 2006" | upper }}
     <section class="nb-month" aria-labelledby="mes-{{ .Key }}">
@@ -24,7 +39,7 @@ Rascunhos só existem no servidor local (make serve) e ganham a etiqueta.
             <a class="nb-post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
             {{- if .Draft }} <span class="nb-draft">{{ T "draft" }}</span>{{ end }}
             <div class="nb-post-meta">
-              <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format $listDate }}</time>
+              <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date | time.Format $listDate }}<span class="nb-post-year"> {{ .Date.Year }}</span></time>
               {{- if .Params.tags }}<span class="nb-post-tags">{{ partial "tags.html" (dict "context" $post) }}</span>{{ end -}}
             </div>
             {{- with .Description }}<p class="nb-post-desc">{{ . }}</p>{{ end }}
@@ -34,4 +49,28 @@ Rascunhos só existem no servidor local (make serve) e ganham a etiqueta.
     </section>
   {{- end }}
   </div>
+  <script>
+    (function () {
+      var list = document.querySelector('[data-nb-list]');
+      if (!list) return;
+      var toggle = list.querySelector('.nb-view-toggle');
+      var buttons = toggle.querySelectorAll('[data-nb-view]');
+      function apply(view) {
+        list.classList.toggle('nb-view-grid', view === 'grid');
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.nbView === view));
+        });
+      }
+      var saved = 'list';
+      try { saved = localStorage.getItem('nb-view') || 'list'; } catch (e) {}
+      apply(saved);
+      toggle.hidden = false;
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          apply(b.dataset.nbView);
+          try { localStorage.setItem('nb-view', b.dataset.nbView); } catch (e) {}
+        });
+      });
+    })();
+  </script>
 {{- end }}
