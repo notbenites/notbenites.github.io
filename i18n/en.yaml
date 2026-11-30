@@ -16,6 +16,13 @@ nextPost: "Next"
 footerLinks: "Footer links"
 noPostsInTag: "No posts with this tag yet."
 
+# All tags page (layouts/taxonomy.html).
+tagsCount:
+  one: "{{ .Count }} tag with posts"
+  other: "{{ .Count }} tags with posts"
+noTags: "No tags with posts yet."
+
+
 # Tag search (assets/js/tag-search.js). %d = number, %s = tag name.
 searchTagHint: "Tip: type #tag to see the posts with a tag."
 searchTagCross: "Use #tag1 #tag2 for posts with both; # alone lists all tags."
