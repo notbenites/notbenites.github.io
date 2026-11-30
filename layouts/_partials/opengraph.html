@@ -1,0 +1,46 @@
+{{- /*
+Open Graph: o que apps e redes usam para montar a prévia de um link
+(WhatsApp, Telegram, Discord...). Escrito do zero; substitui o
+opengraph.html do Hextra (que gerava valores com quebras de linha e
+article:section = ano, porque a seção de cada post é a pasta do ano).
+
+Posts (type blog) são "article", com datas, autor e tags; o resto é
+"website". Imagem: "images" no front matter ou params.images do site.
+*/ -}}
+{{- $isPost := and .IsPage (eq .Type "blog") -}}
+{{- $iso := "2006-01-02T15:04:05-07:00" -}}
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+{{- $desc := trim (partial "utils/page-description.html" .) " \n" | default site.Params.description }}
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+{{- with site.Language.Locale }}
+<meta property="og:locale" content="{{ replace . "-" "_" }}">
+{{- end }}
+{{- range .Translations }}{{ with .Site.Language.Locale }}
+<meta property="og:locale:alternate" content="{{ replace . "-" "_" }}">
+{{- end }}{{ end }}
+{{- $images := .Params.images | default site.Params.images -}}
+{{- with $images }}
+  {{- range first 4 . }}
+    {{- with $.Resources.GetMatch . }}
+<meta property="og:image" content="{{ .Permalink }}">
+    {{- else }}
+<meta property="og:image" content="{{ strings.TrimPrefix "/" . | relURL | absURL }}">
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if $isPost }}
+  {{- $author := partial "meta/author.html" . }}
+<meta property="article:published_time" content="{{ .Date.Format $iso }}">
+  {{- if and .Lastmod (gt .Lastmod .Date) }}
+<meta property="article:modified_time" content="{{ .Lastmod.Format $iso }}">
+  {{- end }}
+  {{- with $author.url }}
+<meta property="article:author" content="{{ . }}">
+  {{- end }}
+  {{- range .GetTerms "tags" }}
+<meta property="article:tag" content="{{ .LinkTitle }}">
+  {{- end }}
+{{- end }}

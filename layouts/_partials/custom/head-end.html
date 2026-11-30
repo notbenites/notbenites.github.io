@@ -1,3 +1,36 @@
+{{- /* Autor do blog (modo leitura e buscadores), em todas as páginas. */ -}}
+{{- $author := partial "meta/author.html" . }}
+<meta name="author" content="{{ $author.name }}">
+
+{{- /*
+Posts: dados estruturados (schema.org BlogPosting, JSON-LD) para buscadores:
+título, descrição, autor, datas, idioma, tags e o blog de origem.
+Open Graph fica em _partials/opengraph.html.
+*/ -}}
+{{- if and .IsPage (eq .Type "blog") }}
+  {{- $iso := "2006-01-02T15:04:05-07:00" -}}
+  {{- $person := dict "@type" "Person" "name" $author.name -}}
+  {{- with $author.url }}{{ $person = merge $person (dict "url" .) }}{{ end -}}
+  {{- $ld := dict
+        "@context" "https://schema.org"
+        "@type" "BlogPosting"
+        "headline" .Title
+        "url" .Permalink
+        "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+        "datePublished" (.Date.Format $iso)
+        "dateModified" ((cond (and .Lastmod (gt .Lastmod .Date)) .Lastmod .Date).Format $iso)
+        "inLanguage" (site.Language.Locale | default site.Language.Lang)
+        "author" $person
+        "isPartOf" (dict "@type" "Blog" "name" site.Title "url" site.Home.Permalink)
+  -}}
+  {{- with .Description }}{{ $ld = merge $ld (dict "description" .) }}{{ end -}}
+  {{- $tags := slice }}{{ range .GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end -}}
+  {{- with $tags }}{{ $ld = merge $ld (dict "keywords" .) }}{{ end -}}
+  {{- $images := slice }}{{ range .Params.images | default site.Params.images }}{{ $images = $images | append (strings.TrimPrefix "/" . | relURL | absURL) }}{{ end -}}
+  {{- with $images }}{{ $ld = merge $ld (dict "image" .) }}{{ end }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- end }}
+
 {{- /* Anuncia o feed RSS do idioma atual para leitores de feed (gancho do Hextra). */ -}}
 {{- with site.Home.OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">

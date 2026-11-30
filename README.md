@@ -1,6 +1,6 @@
 # notbenites
 
-Blog pessoal de Arthur Benites da Silva: posts detalhados sobre estudos e
+Blog pessoal de Arthur Benites: posts detalhados sobre estudos e
 projetos. Escrito em português; algumas traduções para inglês.
 
 **Site:** https://notbenites.github.io/
