@@ -8,6 +8,8 @@
 //   - "#go concorr"  -> posts da tag cujo título/descrição contém o texto
 //   - "#"            -> lista todas as tags
 //   - "tdah" (sem #) -> busca normal do Hextra + sugestão "ver a tag TDAH"
+//   - busca sem #    -> no fim, "Buscar na web" (DuckDuckGo, só neste site),
+//                       em destaque quando o blog não acha nada
 // Com o campo vazio, mostra uma dica com as tags clicáveis.
 //
 // Os dados vêm de <lang>.tag-search.json (layouts/_partials/tag-search/).
@@ -22,7 +24,15 @@
     postMany: {{ .postMany | jsonify }},
     seeTag: {{ .seeTag | jsonify }},
     allTags: {{ .allTags | jsonify }},
+    web: {{ .web | jsonify }},
+    webEmpty: {{ .webEmpty | jsonify }},
+    webVia: {{ .webVia | jsonify }},
   };
+  const SITE_HOST = {{ .siteHost | jsonify }};
+
+  function webURL(query) {
+    return 'https://duckduckgo.com/?q=' + encodeURIComponent('site:' + SITE_HOST + ' ' + query);
+  }
   const MAX_CHIPS = 12;
 
   let dataPromise = null;
@@ -151,6 +161,20 @@
     });
   }
 
+  // Último resultado: a mesma busca no DuckDuckGo, só neste site. Quando o
+  // blog não achou nada, vira o único resultado, com destaque (id nb-web-empty-*).
+  function webGroup(query, empty) {
+    const title = (empty ? TEXT.webEmpty : TEXT.web).replace('%s', query);
+    const id = (empty ? 'nb-web-empty-' : 'nb-web-') + optionId++;
+    return {
+      id: id,
+      route: webURL(query),
+      title: title,
+      breadcrumbs: [TEXT.webVia],
+      matches: [{ id: id + '-m', route: webURL(query), title: title, content: '' }],
+    };
+  }
+
   function wrapSearch() {
     const hs = window.hextraSearch;
     if (!hs || hs.__nbTags) return;
@@ -158,18 +182,31 @@
     hs.search = async function (query) {
       optionId = 0;
       const q = String(query || '').trim();
-      let data;
+      let data = null;
       try {
         data = await loadData();
       } catch (err) {
         console.warn('[tag-search]', err);
-        return q.startsWith('#') ? [] : original(query);
       }
-      if (q.startsWith('#')) return tagSearch(data, q);
-      const results = await original(query);
-      return suggestion(data, q).concat(results);
+      if (q.startsWith('#')) return data ? tagSearch(data, q) : [];
+      const results = (data ? suggestion(data, q) : []).concat(await original(query));
+      if (q) results.push(webGroup(q, results.length === 0));
+      return results;
     };
     hs.__nbTags = true;
+  }
+
+  // O link do DuckDuckGo abre em outra aba (clique ou Enter, que o Hextra
+  // transforma em clique).
+  function watchWebLinks(dialog) {
+    const list = dialog.querySelector('.hextra-search-results');
+    if (!list) return;
+    new MutationObserver(() => {
+      list.querySelectorAll('a[id^="nb-web-"]').forEach((a) => {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      });
+    }).observe(list, { childList: true });
   }
 
   // Dica com o campo vazio: texto + tags mais usadas como botões.
@@ -216,6 +253,9 @@
     wrapSearch();
     const dialog = document.getElementById('hextra-search-dialog');
     const input = dialog && dialog.querySelector('.hextra-search-input');
-    if (dialog && input) buildHint(dialog, input);
+    if (dialog && input) {
+      buildHint(dialog, input);
+      watchWebLinks(dialog);
+    }
   });
 })();

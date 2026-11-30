@@ -16,6 +16,10 @@
         "postMany" (T "searchTagPostMany")
         "seeTag" (T "searchTagSee")
         "allTags" (T "tags")
+        "web" (T "searchWeb")
+        "webEmpty" (T "searchWebEmpty")
+        "webVia" (T "searchWebVia")
+        "siteHost" (site.Params.search.website | default (urls.Parse site.BaseURL).Host)
   -}}
   {{- if hugo.IsProduction }}{{ $json = $json | minify | fingerprint }}{{ end -}}
   {{- $ctx = merge $ctx (dict "dataURL" $json.RelPermalink) -}}

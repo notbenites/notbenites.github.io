@@ -1,0 +1,77 @@
+{{- /*
+Página 404 (escrita do zero; a do Hextra é uma página solta, sem menu).
+
+O GitHub Pages só serve o /404.html, que é o do PT. Num endereço /en/..., o
+script troca a página inteira pela /en/404.html, mantendo o endereço.
+
+A partir do endereço não encontrado, o script tira um termo de busca (o último
+trecho que não é número: /2026/11/03/llm-locl/ -> "llm locl") e:
+  - "Buscar no blog" abre a busca do site já com o termo;
+  - "Buscar na web" leva ao DuckDuckGo com "site:<blog> <termo>".
+*/ -}}
+{{ define "main" }}
+  {{- $webSite := site.Params.search.website | default (urls.Parse site.BaseURL).Host -}}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" . "disableSidebar" true "displayPlaceholder" true) }}
+    <article class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:justify-center hx:pb-8">
+      <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">
+        <div class="nb-notfound">
+          <p class="nb-term-kicker">404</p>
+          <h1 class="nb-term-title">{{ T "notFoundTitle" }}</h1>
+          <p class="nb-term-desc">{{ T "notFoundText" }}</p>
+          <p class="nb-notfound-path"><code data-nb-404-path></code></p>
+          <div class="nb-notfound-actions">
+            {{- if site.Params.search.enable }}
+            <button type="button" class="nb-notfound-btn nb-notfound-primary" data-search-open data-nb-404-search>{{ T "notFoundSearch" }}</button>
+            {{- end }}
+            <a class="nb-notfound-btn" data-nb-404-web href="https://duckduckgo.com/?q={{ printf "site:%s" $webSite | urlquery }}" target="_blank" rel="noopener">{{ T "notFoundWeb" }} ↗</a>
+            <a class="nb-notfound-btn" href="{{ site.Home.RelPermalink }}">{{ T "notFoundHome" }}</a>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var home = {{ site.Home.RelPermalink }};
+            var path = location.pathname;
+            if (home === '/' && path.indexOf('/en/') === 0 && !window.__nbNotFoundEN) {
+              window.__nbNotFoundEN = true;
+              fetch('/en/404.html')
+                .then(function (r) { return r.ok ? r.text() : null; })
+                .then(function (html) {
+                  if (!html) return;
+                  document.open();
+                  document.write(html);
+                  document.close();
+                })
+                .catch(function () {});
+              return;
+            }
+
+            var shown = document.querySelector('[data-nb-404-path]');
+            if (shown) shown.textContent = decodeURIComponent(path);
+
+            var parts = path.split('/').filter(function (s) {
+              return s && !/^\d+$/.test(s) && s !== 'en' && s !== 'tags';
+            });
+            var last = parts.length ? decodeURIComponent(parts[parts.length - 1]) : '';
+            var term = last.replace(/\.html?$/, '').replace(/[-_+]+/g, ' ').trim();
+            if (!term) return;
+
+            var web = document.querySelector('[data-nb-404-web]');
+            if (web) {
+              web.href = 'https://duckduckgo.com/?q=' + encodeURIComponent('site:' + {{ $webSite }} + ' ' + term);
+            }
+            var search = document.querySelector('[data-nb-404-search]');
+            if (search) {
+              search.addEventListener('click', function () {
+                var input = document.querySelector('#hextra-search-dialog .hextra-search-input');
+                if (!input) return;
+                input.value = term;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+              });
+            }
+          })();
+        </script>
+      </main>
+    </article>
+  </div>
+{{ end }}

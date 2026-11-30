@@ -31,3 +31,13 @@ searchTagCross: "Use #tag1 #tag2 para posts com as duas; # sozinho lista todas."
 searchTagPostOne: "%d post"
 searchTagPostMany: "%d posts"
 searchTagSee: "Ver os posts da tag %s"
+
+# Busca na web (DuckDuckGo) e página 404. %s = termo buscado.
+searchWeb: "Buscar “%s” na web"
+searchWebEmpty: "Nada encontrado no blog. Buscar “%s” na web?"
+searchWebVia: "DuckDuckGo, só neste site"
+notFoundTitle: "Página não encontrada"
+notFoundText: "Este endereço não existe no blog. Talvez o post tenha mudado de lugar."
+notFoundSearch: "Buscar no blog"
+notFoundWeb: "Buscar na web (DuckDuckGo)"
+notFoundHome: "Ir para o início"

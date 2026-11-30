@@ -137,6 +137,10 @@ defaultContentLanguageInSubdir = false
   [params.search]
     enable = true
     type = "flexsearch"
+    # Busca na web (DuckDuckGo) no fim dos resultados e na página 404:
+    # "site:<webSite> <termo>". Fixo, para o servidor local de teste não
+    # buscar pelo próprio endereço.
+    webSite = "notbenites.github.io"
     [params.search.flexsearch]
       index = "content"
       tokenize = "forward"
